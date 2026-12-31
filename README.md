@@ -120,9 +120,3 @@ vulcur-org/
 - **[Deployment Runbook](./docs/deployment-runbook.md)** — Prerequisites, S3 state bucket setup, Terraform apply order, Aurora DB initialization, ECR image push, and Argo CD bootstrap.
 - **[Development Guide](./docs/development-guide.md)** — Local Docker & PostgreSQL testing, proto regeneration, and Kustomize validation.
 - **[Adding a New Microservice](./docs/adding-new-microservice.md)** — End-to-end checklist for adding a service across `src/`, `ecr`, `deploy/`, and `platform/argocd/`.
-
----
-
-## Attribution
-
-Base application microservices and protocol buffer definitions are derived from [GoogleCloudPlatform/microservices-demo](https://github.com/GoogleCloudPlatform/microservices-demo).
