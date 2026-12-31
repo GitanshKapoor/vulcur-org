@@ -40,6 +40,10 @@ vulcur-org/
 Planned:
 - `deploy/` — Application Kustomize manifests (`base/` + `overlays/` + per-env `SecretStore`/`ExternalSecret` + `HTTPRoute`)
 
+## Deployment
+
+See the step-by-step [Deployment Runbook](./docs/deployment-runbook.md) for provisioning AWS infrastructure, initializing Aurora PostgreSQL, pushing images to ECR, and bootstrapping Argo CD.
+
 ## Attribution
 
 Base application microservices and protocol buffer definitions are derived from [GoogleCloudPlatform/microservices-demo](https://github.com/GoogleCloudPlatform/microservices-demo).

@@ -1,131 +1,51 @@
-# Development Guide 
+# Development Guide
 
-This doc explains how to build and run the Online Boutique source code locally using the `skaffold` command-line tool.  
+Guide for building and testing **Vulcur Org** microservices locally before pushing to ECR and deploying via Argo CD.
 
 ## Prerequisites
 
-- [Docker for Desktop](https://www.docker.com/products/docker-desktop)
-- [kubectl](https://kubernetes.io/docs/tasks/tools/) (can be installed via `gcloud components install kubectl` for Option 1 - GKE)
-- [skaffold **2.0.2+**](https://skaffold.dev/docs/install/) (latest version recommended), a tool that builds and deploys Docker images in bulk. 
-- Clone the repository.
-    ```sh
-    git clone https://github.com/GoogleCloudPlatform/microservices-demo
-    cd microservices-demo/
-    ```
-- A Google Cloud project with Google Container Registry enabled. (for Option 1 - GKE)
-- [Minikube](https://minikube.sigs.k8s.io/docs/start/) (optional for Option 2 - Local Cluster)
-- [Kind](https://kind.sigs.k8s.io/) (optional for Option 2 - Local Cluster)
+- **Docker** (running locally)
+- Language toolchains only if running outside Docker (Go, .NET, Node.js, Python, Java)
 
-## Option 1: Google Kubernetes Engine (GKE)
+## Local Database Testing (PostgreSQL / Aurora-Compatible)
 
-> 💡 Recommended if you're using Google Cloud and want to try it on
-> a realistic cluster. **Note**: If your cluster has Workload Identity enabled, 
-> [see these instructions](https://cloud.google.com/kubernetes-engine/docs/how-to/workload-identity#enable)
+`cartservice` and `productcatalogservice` connect to PostgreSQL when `DB_HOST` is set. You can test them locally against a temporary PostgreSQL container:
 
-1.  Create a Google Kubernetes Engine cluster and make sure `kubectl` is pointing
-    to the cluster.
+```sh
+docker network create vulcur-local
+docker run -d --name vulcur-pg --network vulcur-local \
+  -e POSTGRES_DB=vulcur -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=localpass \
+  postgres:16-alpine
 
-    ```sh
-    gcloud services enable container.googleapis.com
-    ```
+docker exec -i vulcur-pg psql -U postgres -d vulcur < db/aurora-init.sql
+```
 
-    ```sh
-    gcloud container clusters create-auto online-boutique --region=us-central1 --labels dev-tutorial=online-boutique
-    ```
+Build and run `productcatalogservice` or `cartservice` against `vulcur-pg` with `DB_SSL_MODE=disable`:
 
-    ```
-    kubectl get nodes
-    ```
+```sh
+docker build -t vulcur-catalog:local src/productcatalogservice
+docker run --rm --network vulcur-local \
+  -e DB_HOST=vulcur-pg -e DB_PORT=5432 -e DB_NAME=vulcur \
+  -e DB_USER=postgres -e DB_PASSWORD=localpass -e DB_SSL_MODE=disable \
+  vulcur-catalog:local
+```
 
-2.  Enable Artifact Registry (AR) on your GCP project and configure the
-    `docker` CLI to authenticate to AR:
+Clean up when done:
 
-    ```sh
-    gcloud services enable artifactregistry.googleapis.com
-    ```
+```sh
+docker rm -f vulcur-pg && docker network rm vulcur-local
+```
 
-    ```sh
-    gcloud artifacts repositories create microservices-demo \
-      --repository-format=docker \
-      --location=us \
-    ```
+## Updating Protocol Buffers (`protos/`)
 
-    ```sh
-    gcloud auth configure-docker -q 
-    ```
+If you edit [`protos/demo.proto`](../protos/demo.proto), regenerate the gRPC stubs in each service that uses it by running its `genproto.sh` script inside `src/<service>/`.
 
-3.  In the root of this repository, run:
+## Validating Kubernetes Manifests
 
-    ```
-    skaffold run --default-repo=us-docker.pkg.dev/PROJECT_ID/microservices-demo
-    ```
-    
-    Where `PROJECT_ID` is replaced by your Google Cloud project ID.
+Validate all Kustomize overlays locally before committing:
 
-    This command:
-
-    - Builds the container images.
-    - Pushes them to AR.
-    - Applies the `./kubernetes-manifests` deploying the application to
-      Kubernetes.
-
-    **Troubleshooting:** If you get "No space left on device" error on Google
-    Cloud Shell, you can build the images on Google Cloud Build: [Enable the
-    Cloud Build
-    API](https://console.cloud.google.com/flows/enableapi?apiid=cloudbuild.googleapis.com),
-    then run `skaffold run -p gcb --default-repo=us-docker.pkg.dev/[PROJECT_ID]/microservices-demo` instead.
-
-4.  Find the IP address of your application, then visit the application on your
-    browser to confirm installation.
-
-        kubectl get service frontend-external
-
-5.  Navigate to `http://EXTERNAL-IP` to access the web frontend.
-
-## Option 2 - Local Cluster 
-
-1. Launch a local Kubernetes cluster with one of the following tools:
-
-    - To launch **Minikube** (tested with Ubuntu Linux). Please, ensure that the
-       local Kubernetes cluster has at least:
-        - 4 CPUs
-        - 4.0 GiB memory
-        - 32 GB disk space
-
-      ```shell
-      minikube start --cpus=4 --memory 4096 --disk-size 32g
-      ```
-
-    - To launch **Docker for Desktop** (tested with Mac/Windows). Go to Preferences:
-        - choose “Enable Kubernetes”,
-        - set CPUs to at least 3, and Memory to at least 6.0 GiB
-        - on the "Disk" tab, set at least 32 GB disk space
-
-    - To launch a **Kind** cluster:
-
-      ```shell
-      kind create cluster
-      ```
-
-2. Run `kubectl get nodes` to verify you're connected to the respective control plane.
-
-3. Run `skaffold run` (first time will be slow, it can take ~20 minutes).
-   This will build and deploy the application. If you need to rebuild the images
-   automatically as you refactor the code, run `skaffold dev` command.
-
-4. Run `kubectl get pods` to verify the Pods are ready and running.
-
-5. Run `kubectl port-forward deployment/frontend 8080:8080` to forward a port to the frontend service.
-
-6. Navigate to `localhost:8080` to access the web frontend.
-
-## Adding a new microservice
-
-In general, the set of core microservices for Online Boutique is fairly complete and unlikely to change in the future, but it can be useful to add an additional optional microservice that can be deployed to complement the core services.
-
-See the [Adding a new microservice](adding-new-microservice.md) guide for instructions on how to add a new microservice.
-
-## Cleanup
-
-If you've deployed the application with `skaffold run` command, you can run
-`skaffold delete` to clean up the deployed resources.
+```sh
+for d in deploy/*/overlays/*; do
+  kubectl kustomize "$d" >/dev/null || exit 1
+done
+```
