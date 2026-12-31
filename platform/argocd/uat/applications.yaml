@@ -43,7 +43,7 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: platform-eso
+  name: platform-eso-uat
   namespace: argocd
 spec:
   project: platform
@@ -60,11 +60,12 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - ServerSideApply=true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: platform-cert-manager
+  name: platform-cert-manager-uat
   namespace: argocd
 spec:
   project: platform
@@ -81,11 +82,12 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - ServerSideApply=true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: platform-gateway
+  name: platform-gateway-uat
   namespace: argocd
 spec:
   project: platform
@@ -102,11 +104,12 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - ServerSideApply=true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: platform-velero
+  name: platform-velero-uat
   namespace: argocd
 spec:
   project: platform
@@ -123,6 +126,7 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+      - ServerSideApply=true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
@@ -168,4 +172,6 @@ spec:
           selfHeal: true
         syncOptions:
           - CreateNamespace=true
+          - ServerSideApply=true
+      - ServerSideApply=true
           - RespectIgnoreDifferences=true

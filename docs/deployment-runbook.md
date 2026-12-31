@@ -132,7 +132,9 @@ docker push "${ECR_REG}/vulcur/${ENV}/cartservice:latest"
 ```sh
 kubectl apply -f "platform/argocd/${ENV}/applications.yaml"
 kubectl get applications -n argocd
-kubectl get pods -n "vulcur-${ENV}"
+kubectl get pods -A | grep "vulcur-${ENV}-"
+kubectl get externalsecret -A
+kubectl get certificate -A
 ```
 
 Get the Gateway endpoint for your Cloudflare DNS records and the initial Argo CD `admin` password:
