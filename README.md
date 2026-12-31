@@ -34,7 +34,7 @@ vulcur-org/
 │   └── terraform/
 │       ├── vulcur-app/         # Core AWS infra (networking, IAM, Aurora DB, EKS)
 │       └── idp/                # DevOps & Platform add-ons (Argo CD, ESO, Velero, cert-manager)
-├── platform-deploy/            # Cluster-wide GitOps CRs (ClusterIssuer, ClusterSecretStore, Gateway, Velero)
+├── idp-tools/                  # Cluster-wide GitOps CRs (ClusterIssuer, ClusterSecretStore, Gateway, Velero)
 └── docs/                       # Application architecture and development docs
 ```
 
