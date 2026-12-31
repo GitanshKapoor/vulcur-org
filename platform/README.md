@@ -1,4 +1,4 @@
-# IDP Tools (`idp-tools/`)
+# Platform (`platform/`)
 
 Cluster-wide Kubernetes Custom Resources (CRs) for the Internal Developer Platform, synced via **Argo CD** and kept separate from application workloads (`deploy/`).
 
@@ -7,7 +7,7 @@ Cluster-wide Kubernetes Custom Resources (CRs) for the Internal Developer Platfo
 ## Structure
 
 ```text
-idp-tools/
+platform/
 ├── README.md
 ├── argocd/            # Root App-of-Apps / ApplicationSets
 ├── cert-manager/      # Let's Encrypt ClusterIssuers (staging & prod)
