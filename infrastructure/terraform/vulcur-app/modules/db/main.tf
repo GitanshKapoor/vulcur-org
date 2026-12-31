@@ -1,5 +1,6 @@
 locals {
   cluster_identifier = "${var.project_name}-${var.environment}-aurora-${var.db_suffix}"
+  db_password        = var.master_password != "" ? var.master_password : random_password.master[0].result
 }
 
 resource "aws_db_subnet_group" "this" {
@@ -38,6 +39,8 @@ resource "aws_security_group" "aurora" {
 }
 
 resource "random_password" "master" {
+  count = var.master_password == "" ? 1 : 0
+
   length           = 24
   special          = true
   override_special = "!#$%&*()-_=+[]{}<>:?"
@@ -49,7 +52,7 @@ resource "aws_rds_cluster" "this" {
   engine_version         = var.engine_version
   database_name          = var.db_name
   master_username        = var.master_username
-  master_password        = random_password.master.result
+  master_password        = local.db_password
   db_subnet_group_name   = aws_db_subnet_group.this.name
   vpc_security_group_ids = [aws_security_group.aurora.id]
 
@@ -98,7 +101,7 @@ resource "aws_secretsmanager_secret_version" "aurora" {
     DB_PORT     = "5432"
     DB_NAME     = var.db_name
     DB_USER     = var.master_username
-    DB_PASSWORD = random_password.master.result
+    DB_PASSWORD = local.db_password
     DB_SSL_MODE = "require"
   })
 }

@@ -3,6 +3,7 @@ data "aws_caller_identity" "current" {}
 locals {
   account_id         = data.aws_caller_identity.current.account_id
   velero_bucket_name = "${var.project_name}-${var.environment}-velero-backups-${local.account_id}"
+  enable_github_oidc = var.create_github_oidc_provider || var.github_oidc_provider_arn != ""
   github_oidc_arn    = var.create_github_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : var.github_oidc_provider_arn
 }
 
@@ -17,7 +18,7 @@ resource "aws_iam_openid_connect_provider" "github" {
 
 # Least-privilege GitHub Actions Role scoped strictly to repo + environment
 data "aws_iam_policy_document" "github_actions_assume" {
-  count = local.github_oidc_arn != "" ? 1 : 0
+  count = local.enable_github_oidc ? 1 : 0
 
   statement {
     effect  = "Allow"
@@ -43,14 +44,14 @@ data "aws_iam_policy_document" "github_actions_assume" {
 }
 
 resource "aws_iam_role" "github_actions" {
-  count = local.github_oidc_arn != "" ? 1 : 0
+  count = local.enable_github_oidc ? 1 : 0
 
   name               = "${var.project_name}-${var.environment}-gha-oidc-role"
   assume_role_policy = data.aws_iam_policy_document.github_actions_assume[0].json
 }
 
 data "aws_iam_policy_document" "github_actions_least_privilege" {
-  count = local.github_oidc_arn != "" ? 1 : 0
+  count = local.enable_github_oidc ? 1 : 0
 
   # S3 Terraform state access scoped to this environment's prefix
   statement {
@@ -98,7 +99,7 @@ data "aws_iam_policy_document" "github_actions_least_privilege" {
 }
 
 resource "aws_iam_role_policy" "github_actions" {
-  count = local.github_oidc_arn != "" ? 1 : 0
+  count = local.enable_github_oidc ? 1 : 0
 
   name   = "${var.project_name}-${var.environment}-gha-oidc-policy"
   role   = aws_iam_role.github_actions[0].id

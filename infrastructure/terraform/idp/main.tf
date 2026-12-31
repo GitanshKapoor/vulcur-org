@@ -37,7 +37,7 @@ resource "helm_release" "argocd" {
   create_namespace = true
 }
 
-# 2. Argo Rollouts (Canary / Blue-Green progressive delivery)
+# 2. Argo Rollouts (Canary / Blue-Green progressive delivery + Dashboard)
 resource "helm_release" "argo_rollouts" {
   name             = "argo-rollouts"
   repository       = "https://argoproj.github.io/argo-helm"
@@ -45,6 +45,11 @@ resource "helm_release" "argo_rollouts" {
   version          = var.argo_rollouts_chart_version
   namespace        = "argo-rollouts"
   create_namespace = true
+
+  set {
+    name  = "dashboard.enabled"
+    value = "true"
+  }
 }
 
 # 3. External Secrets Operator (uses Pod Identity role bound in compute)
@@ -62,7 +67,48 @@ resource "helm_release" "external_secrets" {
   }
 }
 
-# 4. cert-manager (with Gateway API enabled for Let's Encrypt HTTP-01)
+# 4. cert-manager (with Route53 DNS-01 Pod Identity + Gateway API support)
+resource "aws_iam_role" "cert_manager" {
+  name               = "${var.project_name}-${var.environment}-cert-manager-role"
+  assume_role_policy = data.aws_iam_policy_document.pod_identity_assume.json
+}
+
+data "aws_iam_policy_document" "cert_manager_route53" {
+  statement {
+    effect    = "Allow"
+    actions   = ["route53:GetChange"]
+    resources = ["arn:aws:route53:::change/*"]
+  }
+
+  statement {
+    effect = "Allow"
+    actions = [
+      "route53:ChangeResourceRecordSets",
+      "route53:ListResourceRecordSets"
+    ]
+    resources = ["arn:aws:route53:::hostedzone/*"]
+  }
+
+  statement {
+    effect    = "Allow"
+    actions   = ["route53:ListHostedZonesByName"]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "cert_manager_route53" {
+  name   = "${var.project_name}-${var.environment}-cert-manager-route53"
+  role   = aws_iam_role.cert_manager.id
+  policy = data.aws_iam_policy_document.cert_manager_route53.json
+}
+
+resource "aws_eks_pod_identity_association" "cert_manager" {
+  cluster_name    = data.terraform_remote_state.compute.outputs.cluster_name
+  namespace       = "cert-manager"
+  service_account = "cert-manager"
+  role_arn        = aws_iam_role.cert_manager.arn
+}
+
 resource "helm_release" "cert_manager" {
   name             = "cert-manager"
   repository       = "https://charts.jetstack.io"
@@ -77,9 +123,16 @@ resource "helm_release" "cert_manager" {
   }
 
   set {
+    name  = "serviceAccount.name"
+    value = "cert-manager"
+  }
+
+  set {
     name  = "config.enableGatewayAPI"
     value = "true"
   }
+
+  depends_on = [aws_eks_pod_identity_association.cert_manager]
 }
 
 # 5. Velero (S3 backup bucket + Pod Identity IAM + Helm release)

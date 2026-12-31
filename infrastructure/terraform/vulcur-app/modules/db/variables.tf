@@ -47,6 +47,13 @@ variable "master_username" {
   default     = "postgres"
 }
 
+variable "master_password" {
+  description = "Optional master database password (auto-generated if empty)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 variable "instance_count" {
   description = "Number of Aurora instances (1 for dev/uat, 2+ for prod writer+reader HA)"
   type        = number

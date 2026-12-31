@@ -9,9 +9,6 @@ spec:
     privateKeySecretRef:
       name: letsencrypt-prod-account-key
     solvers:
-      - http01:
-          gatewayHTTPRoute:
-            parentRefs:
-              - name: vulcur-gateway
-                namespace: gateway-system
-                kind: Gateway
+      - dns01:
+          route53:
+            region: us-east-1

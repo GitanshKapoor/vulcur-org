@@ -1,0 +1,66 @@
+# Temporary Gateway API routes & TLS certs for prod IDP UIs (locked to Zero Trust in Phase 5)
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: argocd-prod-utils-tls
+  namespace: argocd
+spec:
+  secretName: argocd-prod-utils-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - argocd-prod-utils.gikops.site
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: argocd-prod-utils
+  namespace: argocd
+spec:
+  parentRefs:
+    - name: vulcur-gateway
+      namespace: gateway-system
+  hostnames:
+    - argocd-prod-utils.gikops.site
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: argocd-server
+          port: 80
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: argorollout-prod-utils-tls
+  namespace: argo-rollouts
+spec:
+  secretName: argorollout-prod-utils-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - argorollout-prod-utils.gikops.site
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: argorollout-prod-utils
+  namespace: argo-rollouts
+spec:
+  parentRefs:
+    - name: vulcur-gateway
+      namespace: gateway-system
+  hostnames:
+    - argorollout-prod-utils.gikops.site
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: argo-rollouts-dashboard
+          port: 3100

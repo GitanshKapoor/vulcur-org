@@ -27,3 +27,8 @@ pkg/
 release/wi-kubernetes-manifests.yaml
 vendor/
 gha-creds-*.json
+
+# Terraform local working directories & state files
+**/.terraform/
+*.tfstate
+*.tfstate.*

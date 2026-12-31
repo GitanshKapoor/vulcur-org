@@ -1,17 +1,23 @@
 # Platform (`platform/`)
 
-Cluster-wide Kubernetes Custom Resources (CRs) for the Internal Developer Platform, synced via **Argo CD** and kept separate from application workloads (`deploy/`).
+Cluster-wide Kubernetes Custom Resources (CRs) for the Internal Developer Platform, organized per environment (`dev`, `uat`, `prod`) and synced via **Argo CD**.
 
-> **Prerequisite:** The underlying controllers and CRDs (Argo CD, ESO, cert-manager, Velero, Gateway controller) are installed first by [`infrastructure/terraform/idp/`](../infrastructure/terraform/idp/README.md).
+> **Prerequisite:** The underlying controllers and CRDs (Argo CD, Argo Rollouts, ESO, cert-manager, Velero, AWS Gateway API Controller) are installed first by [`infrastructure/terraform/idp/`](../infrastructure/terraform/idp/README.md).
 
 ## Structure
 
 ```text
 platform/
 ├── README.md
-├── argocd/            # Root App-of-Apps / ApplicationSets
-├── cert-manager/      # Let's Encrypt ClusterIssuers (staging & prod)
-├── eso/               # ClusterSecretStore (AWS Secrets Manager)
-├── gateway/           # GatewayClass & shared Gateway
-└── velero/            # BackupStorageLocation & Velero Backup Schedules
+├── argocd/        # {dev,uat,prod}/applications.yaml (AppProjects + Platform Apps + ApplicationSet)
+├── cert-manager/  # {dev,uat,prod}/cluster-issuer.yaml (staging for dev/uat, prod for prod)
+├── eso/           # {dev,uat,prod}/cluster-secret-store.yaml
+├── gateway/       # {dev,uat,prod}/gateway.yaml (+ prod/utils-routes.yaml for Argo CD & Rollouts UIs)
+└── velero/        # {dev,uat,prod}/backup-schedule.yaml
+```
+
+## Bootstrap Argo CD (per environment)
+
+```sh
+kubectl apply -f platform/argocd/<env>/applications.yaml
 ```
