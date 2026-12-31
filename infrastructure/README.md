@@ -92,12 +92,10 @@ export ENV="dev"   # change to: uat | prod
 
 ### Platform Add-ons (`idp`)
 
-6. **IDP (Argo CD, Rollouts, Image Updater, ESO, Velero, cert-manager, AWS Gateway API Controller)**
+6. **IDP (Argo CD, Rollouts, ESO, Velero, cert-manager, AWS Gateway API Controller)**
    ```sh
-   cd ../../../../../idp
-   terraform init -reconfigure \
-     -backend-config="bucket=${TF_STATE_BUCKET}" \
-     -backend-config="key=vulcur/${ENV}/idp.tfstate"
-   terraform plan -var="environment=${ENV}"
-   terraform apply -var="environment=${ENV}"
+   cd infrastructure/terraform/idp/environments/${ENV}
+   terraform init -backend-config="bucket=${TF_STATE_BUCKET}"
+   terraform plan
+   terraform apply
    ```

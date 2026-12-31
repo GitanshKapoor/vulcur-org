@@ -1,29 +1,26 @@
 # Internal Developer Platform (`infrastructure/terraform/idp/`)
 
-Dedicated platform/DevOps layer for cluster add-ons and GitOps tooling (Argo CD, External Secrets Operator, Velero, Gateway API / Ingress controllers, and observability).
+Dedicated platform/DevOps layer for cluster add-ons and GitOps tooling (Argo CD, Argo Rollouts, External Secrets Operator, Velero, cert-manager, AWS Gateway API Controller), structured with a shared module and per-environment isolated S3 state files.
 
 ## Structure
 
 ```text
 infrastructure/terraform/idp/
 ├── README.md
-├── backend.tf                 # State key: vulcur/dev/idp.tfstate
-├── providers.tf               # AWS, Kubernetes, and Helm providers (wired to EKS)
-├── variables.tf               # Platform component versions and toggles
-├── main.tf                    # Argo CD, ESO, Velero, Gateway controller, etc.
-├── outputs.tf                 # Argo CD URL / namespace / platform outputs
-└── terraform.tfvars.example   # Example platform configuration
+├── modules/
+│   └── idp/             # Shared IDP Helm + Pod Identity module
+└── environments/
+    ├── dev/             # State key: vulcur/dev/idp.tfstate
+    ├── uat/             # State key: vulcur/uat/idp.tfstate
+    └── prod/            # State key: vulcur/prod/idp.tfstate
 ```
 
-## Dependencies
-
-This layer reads the EKS cluster outputs (`cluster_name`, `cluster_endpoint`, `cluster_certificate_authority_data`) from `infrastructure/terraform/vulcur-app/environments/<env>/compute` via `terraform_remote_state`.
-
-## Usage
+## Usage (`dev`, `uat`, `prod`)
 
 ```sh
-cd infrastructure/terraform/idp
-terraform init
+export ENV="prod"   # dev | uat | prod
+cd infrastructure/terraform/idp/environments/${ENV}
+terraform init -backend-config="bucket=${TF_STATE_BUCKET}"
 terraform plan
 terraform apply
 ```

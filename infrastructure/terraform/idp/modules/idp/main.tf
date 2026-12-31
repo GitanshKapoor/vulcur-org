@@ -1,31 +1,19 @@
-data "terraform_remote_state" "networking" {
-  backend = "s3"
-  config = {
-    bucket = var.state_bucket
-    key    = "vulcur/${var.environment}/networking.tfstate"
-    region = var.aws_region
-  }
-}
-
-data "terraform_remote_state" "iam" {
-  backend = "s3"
-  config = {
-    bucket = var.state_bucket
-    key    = "vulcur/${var.environment}/iam.tfstate"
-    region = var.aws_region
-  }
-}
-
-data "terraform_remote_state" "compute" {
-  backend = "s3"
-  config = {
-    bucket = var.state_bucket
-    key    = "vulcur/${var.environment}/compute.tfstate"
-    region = var.aws_region
-  }
-}
-
 data "aws_caller_identity" "current" {}
+
+data "aws_iam_policy_document" "pod_identity_assume" {
+  statement {
+    effect = "Allow"
+    actions = [
+      "sts:AssumeRole",
+      "sts:TagSession"
+    ]
+
+    principals {
+      type        = "Service"
+      identifiers = ["pods.eks.amazonaws.com"]
+    }
+  }
+}
 
 # 1. Argo CD (GitOps CD)
 resource "helm_release" "argocd" {
@@ -103,7 +91,7 @@ resource "aws_iam_role_policy" "cert_manager_route53" {
 }
 
 resource "aws_eks_pod_identity_association" "cert_manager" {
-  cluster_name    = data.terraform_remote_state.compute.outputs.cluster_name
+  cluster_name    = var.cluster_name
   namespace       = "cert-manager"
   service_account = "cert-manager"
   role_arn        = aws_iam_role.cert_manager.arn
@@ -135,7 +123,7 @@ resource "helm_release" "cert_manager" {
   depends_on = [aws_eks_pod_identity_association.cert_manager]
 }
 
-# 5. Velero (S3 backup bucket + Pod Identity IAM + Helm release)
+# 5. Velero (S3 backup bucket + Pod Identity binding + Helm release)
 resource "aws_s3_bucket" "velero_backups" {
   bucket = "${var.project_name}-${var.environment}-velero-backups-${data.aws_caller_identity.current.account_id}"
 }
@@ -159,10 +147,10 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "velero_backups" {
 }
 
 resource "aws_eks_pod_identity_association" "velero" {
-  cluster_name    = data.terraform_remote_state.compute.outputs.cluster_name
+  cluster_name    = var.cluster_name
   namespace       = "velero"
   service_account = "velero-server"
-  role_arn        = data.terraform_remote_state.iam.outputs.velero_role_arn
+  role_arn        = var.velero_role_arn
 }
 
 resource "helm_release" "velero" {
@@ -236,21 +224,6 @@ resource "helm_release" "velero" {
   depends_on = [aws_eks_pod_identity_association.velero]
 }
 
-data "aws_iam_policy_document" "pod_identity_assume" {
-  statement {
-    effect = "Allow"
-    actions = [
-      "sts:AssumeRole",
-      "sts:TagSession"
-    ]
-
-    principals {
-      type        = "Service"
-      identifiers = ["pods.eks.amazonaws.com"]
-    }
-  }
-}
-
 # 6. AWS Gateway API Controller (native AWS Gateway API via VPC Lattice)
 resource "aws_iam_role" "aws_gateway_controller" {
   name               = "${var.project_name}-${var.environment}-aws-gateway-controller-role"
@@ -263,7 +236,7 @@ resource "aws_iam_role_policy_attachment" "aws_gateway_controller" {
 }
 
 resource "aws_eks_pod_identity_association" "aws_gateway_controller" {
-  cluster_name    = data.terraform_remote_state.compute.outputs.cluster_name
+  cluster_name    = var.cluster_name
   namespace       = "aws-application-networking-system"
   service_account = "gateway-api-controller"
   role_arn        = aws_iam_role.aws_gateway_controller.arn
@@ -289,12 +262,12 @@ resource "helm_release" "aws_gateway_controller" {
 
   set {
     name  = "clusterName"
-    value = data.terraform_remote_state.compute.outputs.cluster_name
+    value = var.cluster_name
   }
 
   set {
     name  = "clusterVpcId"
-    value = data.terraform_remote_state.networking.outputs.vpc_id
+    value = var.vpc_id
   }
 
   depends_on = [aws_eks_pod_identity_association.aws_gateway_controller]
