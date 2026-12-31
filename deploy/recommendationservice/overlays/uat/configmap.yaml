@@ -6,3 +6,4 @@ data:
   ENVIRONMENT: uat
   ENABLE_TRACING: "1"
   DISABLE_PROFILER: "1"
+  PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice.vulcur-uat-productcatalogservice.svc.cluster.local:3550"

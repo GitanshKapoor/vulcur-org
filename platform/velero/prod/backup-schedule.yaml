@@ -7,7 +7,7 @@ spec:
   schedule: "0 2 * * *"
   template:
     includedNamespaces:
-      - vulcur-prod
+      - "vulcur-prod-*"
       - gateway-system
       - argocd
     snapshotVolumes: true
@@ -25,7 +25,7 @@ spec:
   schedule: "0 * * * *"
   template:
     includedNamespaces:
-      - vulcur-prod
+      - "vulcur-prod-*"
     labelSelector:
       matchExpressions:
         - key: app

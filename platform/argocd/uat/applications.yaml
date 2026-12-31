@@ -34,7 +34,7 @@ spec:
   sourceRepos:
     - https://github.com/GitanshKapoor/vulcur-org.git
   destinations:
-    - namespace: vulcur-uat
+    - namespace: "vulcur-uat-*"
       server: https://kubernetes.default.svc
   clusterResourceWhitelist:
     - group: ""
@@ -156,7 +156,7 @@ spec:
         path: "deploy/{{service}}/overlays/uat"
       destination:
         server: https://kubernetes.default.svc
-        namespace: vulcur-uat
+        namespace: "vulcur-uat-{{service}}"
       ignoreDifferences:
         - group: apps
           kind: Deployment

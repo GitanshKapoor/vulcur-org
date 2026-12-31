@@ -6,3 +6,11 @@ data:
   ENV_PLATFORM: aws
   FRONTEND_MESSAGE: "DEV Environment"
   BANNER_COLOR: "#1e88e5"
+  PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice.vulcur-dev-productcatalogservice.svc.cluster.local:3550"
+  CURRENCY_SERVICE_ADDR: "currencyservice.vulcur-dev-currencyservice.svc.cluster.local:7000"
+  CART_SERVICE_ADDR: "cartservice.vulcur-dev-cartservice.svc.cluster.local:7070"
+  RECOMMENDATION_SERVICE_ADDR: "recommendationservice.vulcur-dev-recommendationservice.svc.cluster.local:8080"
+  SHIPPING_SERVICE_ADDR: "shippingservice.vulcur-dev-shippingservice.svc.cluster.local:50051"
+  CHECKOUT_SERVICE_ADDR: "checkoutservice.vulcur-dev-checkoutservice.svc.cluster.local:5050"
+  AD_SERVICE_ADDR: "adservice.vulcur-dev-adservice.svc.cluster.local:9555"
+  SHOPPING_ASSISTANT_SERVICE_ADDR: "shoppingassistantservice.vulcur-dev-shoppingassistantservice.svc.cluster.local:8080"

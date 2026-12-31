@@ -3,6 +3,6 @@ kind: ConfigMap
 metadata:
   name: loadgenerator-env-config
 data:
-  FRONTEND_ADDR: "frontend:80"
+  FRONTEND_ADDR: "frontend.vulcur-dev-frontend.svc.cluster.local:80"
   USERS: "5"
   RATE: "1"

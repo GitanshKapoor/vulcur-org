@@ -6,3 +6,9 @@ data:
   ENVIRONMENT: uat
   ENABLE_TRACING: "1"
   DISABLE_PROFILER: "1"
+  PRODUCT_CATALOG_SERVICE_ADDR: "productcatalogservice.vulcur-uat-productcatalogservice.svc.cluster.local:3550"
+  SHIPPING_SERVICE_ADDR: "shippingservice.vulcur-uat-shippingservice.svc.cluster.local:50051"
+  PAYMENT_SERVICE_ADDR: "paymentservice.vulcur-uat-paymentservice.svc.cluster.local:50051"
+  EMAIL_SERVICE_ADDR: "emailservice.vulcur-uat-emailservice.svc.cluster.local:8080"
+  CURRENCY_SERVICE_ADDR: "currencyservice.vulcur-uat-currencyservice.svc.cluster.local:7000"
+  CART_SERVICE_ADDR: "cartservice.vulcur-uat-cartservice.svc.cluster.local:7070"
