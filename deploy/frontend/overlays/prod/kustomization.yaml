@@ -12,3 +12,4 @@ images:
     newTag: latest
 patches:
   - path: deployment-patch.yaml
+  - path: resourcequota-patch.yaml

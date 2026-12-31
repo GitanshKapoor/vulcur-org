@@ -10,3 +10,10 @@ spec:
           envFrom:
             - configMapRef:
                 name: cartservice-env-config
+          resources:
+            requests:
+              cpu: 150m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
