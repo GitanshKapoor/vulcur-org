@@ -18,3 +18,10 @@ variable "state_bucket" {
   type        = string
   default     = "vulcur-app-prod-tfstate"
 }
+
+variable "cloudflare_api_token" {
+  description = "Cloudflare API token (set via TF_VAR_cloudflare_api_token)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}

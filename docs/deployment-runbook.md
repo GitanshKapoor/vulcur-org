@@ -16,8 +16,12 @@ Before you start, make sure you have:
    - `docker` (running locally)
 2. **AWS Account & Permissions:**
    - Admin or power-user permissions to create VPC, IAM, ECR, RDS Aurora, EKS, S3, and Secrets Manager resources.
-3. **Domain (for TLS & Gateway):**
-   - A Route 53 Hosted Zone for your domain (e.g. `gikops.site`) in the same AWS account.
+3. **Domain & Cloudflare DNS Token (for TLS & Gateway):**
+   - Create a Cloudflare API Token (`Zone:DNS:Edit` for your domain). Pass it to `idp` Terraform via `export TF_VAR_cloudflare_api_token="<YOUR_TOKEN>"` (or a gitignored `secrets.auto.tfvars` file—never commit secrets to `terraform.tfvars`). Terraform creates `vulcur/${ENV}/cloudflare-token` in AWS Secrets Manager and ESO syncs it to `cert-manager`.
+   - Update `hostnames:` in `deploy/frontend/overlays/${ENV}/httproute.yaml`, `deploy/frontend/overlays/${ENV}/cert.yaml`, and `platform/gateway/prod/utils-routes.yaml` to match your domain.
+4. **Terraform S3 Backend (`backend.tf`):**
+   - `prod` is pre-configured with `bucket = "vulcur-app-prod-tfstate"` in `backend.tf`.
+   - For `dev` or `uat`, uncomment and set `bucket = "vulcur-app-<env>-tfstate"` in each layer's `backend.tf` (or pass `-backend-config="bucket=${TF_STATE_BUCKET}"` during `terraform init`).
 
 Set your environment variables once:
 
@@ -78,6 +82,8 @@ terraform apply
 ## Step 3: Connect `kubectl` & Deploy Platform Add-ons (`idp`)
 
 ```sh
+export TF_VAR_cloudflare_api_token="<YOUR_CLOUDFLARE_API_TOKEN>"
+
 aws eks update-kubeconfig --region "${AWS_REGION}" --name "vulcur-${ENV}-use1-01"
 kubectl get nodes
 
@@ -129,7 +135,7 @@ kubectl get applications -n argocd
 kubectl get pods -n "vulcur-${ENV}"
 ```
 
-Get the Gateway endpoint for Route 53 and the initial Argo CD `admin` password:
+Get the Gateway endpoint for your Cloudflare DNS records and the initial Argo CD `admin` password:
 
 ```sh
 kubectl get gateway -n gateway-system

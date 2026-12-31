@@ -23,6 +23,13 @@ variable "velero_role_arn" {
   type = string
 }
 
+variable "cloudflare_api_token" {
+  description = "Cloudflare API token (Zone:DNS:Edit) stored in AWS Secrets Manager for cert-manager DNS-01"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
 variable "argocd_chart_version" {
   type    = string
   default = "7.7.10"

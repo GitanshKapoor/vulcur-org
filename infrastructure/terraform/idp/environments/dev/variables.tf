@@ -17,3 +17,10 @@ variable "state_bucket" {
   description = "S3 bucket holding upstream Terraform state (set via TF_VAR_state_bucket)"
   type        = string
 }
+
+variable "cloudflare_api_token" {
+  description = "Cloudflare API token (set via TF_VAR_cloudflare_api_token)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}

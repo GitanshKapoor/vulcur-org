@@ -28,10 +28,11 @@ data "terraform_remote_state" "compute" {
 module "idp" {
   source = "../../modules/idp"
 
-  aws_region      = var.aws_region
-  project_name    = var.project_name
-  environment     = var.environment
-  cluster_name    = data.terraform_remote_state.compute.outputs.cluster_name
-  vpc_id          = data.terraform_remote_state.networking.outputs.vpc_id
-  velero_role_arn = data.terraform_remote_state.iam.outputs.velero_role_arn
+  aws_region           = var.aws_region
+  project_name         = var.project_name
+  environment          = var.environment
+  cluster_name         = data.terraform_remote_state.compute.outputs.cluster_name
+  vpc_id               = data.terraform_remote_state.networking.outputs.vpc_id
+  velero_role_arn      = data.terraform_remote_state.iam.outputs.velero_role_arn
+  cloudflare_api_token = var.cloudflare_api_token
 }

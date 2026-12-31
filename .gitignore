@@ -32,3 +32,4 @@ gha-creds-*.json
 **/.terraform/
 *.tfstate
 *.tfstate.*
+*.auto.tfvars

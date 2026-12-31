@@ -126,6 +126,21 @@ resource "helm_release" "cert_manager" {
   ]
 }
 
+# Cloudflare API token secret in AWS Secrets Manager (synced to cert-manager ns by ESO)
+resource "aws_secretsmanager_secret" "cloudflare_token" {
+  name                    = "${var.project_name}/${var.environment}/cloudflare-token"
+  recovery_window_in_days = var.environment == "prod" ? 30 : 0
+}
+
+resource "aws_secretsmanager_secret_version" "cloudflare_token" {
+  count = var.cloudflare_api_token != "" ? 1 : 0
+
+  secret_id = aws_secretsmanager_secret.cloudflare_token.id
+  secret_string = jsonencode({
+    "api-token" = var.cloudflare_api_token
+  })
+}
+
 # 5. Velero (S3 backup bucket + Pod Identity binding + Helm release)
 resource "aws_s3_bucket" "velero_backups" {
   bucket = "${var.project_name}-${var.environment}-velero-backups-${data.aws_caller_identity.current.account_id}"
@@ -261,6 +276,11 @@ resource "helm_release" "aws_gateway_controller" {
   set {
     name  = "awsRegion"
     value = var.aws_region
+  }
+
+  set {
+    name  = "awsAccountId"
+    value = data.aws_caller_identity.current.account_id
   }
 
   set {
