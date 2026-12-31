@@ -16,6 +16,7 @@ variable "environment" {
 variable "state_bucket" {
   description = "S3 bucket holding upstream remote state (set via TF_VAR_state_bucket)"
   type        = string
+  default     = "vulcur-app-prod-tfstate"
 }
 
 variable "db_suffix" {
@@ -25,7 +26,7 @@ variable "db_suffix" {
 
 variable "engine_version" {
   type    = string
-  default = "16.4"
+  default = ""
 }
 
 variable "master_password" {

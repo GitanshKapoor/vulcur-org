@@ -25,7 +25,7 @@ variable "db_suffix" {
 
 variable "engine_version" {
   type    = string
-  default = "16.4"
+  default = ""
 }
 
 variable "master_password" {

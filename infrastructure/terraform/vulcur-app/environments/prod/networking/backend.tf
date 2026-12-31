@@ -9,6 +9,7 @@ terraform {
   }
 
   backend "s3" {
+    bucket       = "vulcur-app-prod-tfstate"
     key          = "vulcur/prod/networking.tfstate"
     region       = "us-east-1"
     encrypt      = true

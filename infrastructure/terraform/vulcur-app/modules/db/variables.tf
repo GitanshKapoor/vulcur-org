@@ -30,9 +30,9 @@ variable "allowed_cidr_blocks" {
 }
 
 variable "engine_version" {
-  description = "Aurora PostgreSQL engine version"
+  description = "Aurora PostgreSQL engine version (leave empty to use AWS default)"
   type        = string
-  default     = "16.4"
+  default     = ""
 }
 
 variable "db_name" {

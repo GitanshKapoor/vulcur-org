@@ -16,4 +16,5 @@ variable "environment" {
 variable "state_bucket" {
   description = "S3 bucket holding upstream Terraform state (set via TF_VAR_state_bucket)"
   type        = string
+  default     = "vulcur-app-prod-tfstate"
 }

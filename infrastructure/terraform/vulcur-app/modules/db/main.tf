@@ -1,6 +1,13 @@
+data "aws_rds_engine_version" "aurora_postgres" {
+  engine       = "aurora-postgresql"
+  version      = var.engine_version != "" ? var.engine_version : null
+  default_only = var.engine_version == ""
+}
+
 locals {
   cluster_identifier = "${var.project_name}-${var.environment}-aurora-${var.db_suffix}"
   db_password        = var.master_password != "" ? var.master_password : random_password.master[0].result
+  engine_version     = data.aws_rds_engine_version.aurora_postgres.version
 }
 
 resource "aws_db_subnet_group" "this" {
@@ -49,7 +56,7 @@ resource "random_password" "master" {
 resource "aws_rds_cluster" "this" {
   cluster_identifier     = local.cluster_identifier
   engine                 = "aurora-postgresql"
-  engine_version         = var.engine_version
+  engine_version         = local.engine_version
   database_name          = var.db_name
   master_username        = var.master_username
   master_password        = local.db_password
