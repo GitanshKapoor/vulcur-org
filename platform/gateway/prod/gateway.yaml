@@ -48,7 +48,8 @@ spec:
       tls:
         mode: Terminate
         certificateRefs:
-          - kind: Secret
+          - group: ""
+            kind: Secret
             name: vulcur-gateway-tls
       allowedRoutes:
         namespaces:
@@ -62,7 +63,9 @@ metadata:
   namespace: gateway-system
 spec:
   parentRefs:
-    - name: vulcur-gateway
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: vulcur-gateway
       namespace: gateway-system
       sectionName: http
   rules:

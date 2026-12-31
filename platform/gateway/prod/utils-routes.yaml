@@ -19,7 +19,9 @@ metadata:
   namespace: argocd
 spec:
   parentRefs:
-    - name: vulcur-gateway
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: vulcur-gateway
       namespace: gateway-system
       sectionName: https
   hostnames:
@@ -30,7 +32,9 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: argocd-server
+        - group: ""
+          kind: Service
+          name: argocd-server
           port: 80
 ---
 apiVersion: cert-manager.io/v1
@@ -53,7 +57,9 @@ metadata:
   namespace: argo-rollouts
 spec:
   parentRefs:
-    - name: vulcur-gateway
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: vulcur-gateway
       namespace: gateway-system
       sectionName: https
   hostnames:
@@ -64,5 +70,7 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: argo-rollouts-dashboard
+        - group: ""
+          kind: Service
+          name: argo-rollouts-dashboard
           port: 3100
