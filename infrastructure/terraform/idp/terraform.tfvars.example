@@ -1,0 +1,4 @@
+aws_region   = "us-east-1"
+project_name = "vulcur"
+environment  = "dev"
+state_bucket = "REPLACE_WITH_YOUR_TF_STATE_BUCKET"

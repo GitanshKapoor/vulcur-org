@@ -1,8 +1,8 @@
 # Vulcur Org
 
-Production-grade cloud-native e-commerce platform architected across polyglot gRPC microservices, with end-to-end infrastructure-as-code, Kubernetes orchestration, and Gateway API traffic management.
+Production-grade cloud-native e-commerce platform architected across polyglot gRPC microservices, with end-to-end AWS infrastructure-as-code, Kubernetes orchestration, GitOps delivery, and Gateway API traffic management.
 
-> **Status:** Application services are in place; custom Terraform, Kubernetes manifests, and Gateway API configurations are currently under active development.
+> **Status:** Application services and AWS Aurora PostgreSQL support are in place; Terraform modules, platform add-ons, and Kubernetes manifests are actively being built.
 
 ## Architecture
 
@@ -11,8 +11,8 @@ The platform is composed of polyglot microservices communicating over gRPC (defi
 | Service | Language | Description |
 | --- | --- | --- |
 | [`frontend`](./src/frontend) | Go | HTTP server serving the storefront UI and managing user sessions. |
-| [`cartservice`](./src/cartservice) | C# | Manages user shopping cart state in Redis. |
-| [`productcatalogservice`](./src/productcatalogservice) | Go | Serves product catalog data and search functionality. |
+| [`cartservice`](./src/cartservice) | C# | Manages user shopping cart state (AWS Aurora PostgreSQL, Redis, or in-memory). |
+| [`productcatalogservice`](./src/productcatalogservice) | Go | Serves product catalog data and search (AWS Aurora PostgreSQL or `products.json`). |
 | [`currencyservice`](./src/currencyservice) | Node.js | Converts monetary amounts between currencies. |
 | [`paymentservice`](./src/paymentservice) | Node.js | Processes mock credit card payments and returns transaction IDs. |
 | [`shippingservice`](./src/shippingservice) | Go | Calculates shipping estimates and handles mock fulfillment. |
@@ -27,11 +27,20 @@ The platform is composed of polyglot microservices communicating over gRPC (defi
 
 ```text
 vulcur-org/
-├── src/        # Microservice source code and Dockerfiles
-├── protos/     # Shared gRPC Protocol Buffer definitions
-└── docs/       # Application architecture and development docs
+├── src/                        # Microservice source code and Dockerfiles
+├── protos/                     # Shared gRPC Protocol Buffer definitions
+├── db/                         # Aurora PostgreSQL schema and seed script (aurora-init.sql)
+├── infrastructure/             # Terraform IaC (see infrastructure/README.md)
+│   └── terraform/
+│       ├── vulcur-app/         # Core AWS infra (networking, IAM, Aurora DB, EKS)
+│       └── idp/                # DevOps & Platform add-ons (Argo CD, ESO, Velero, cert-manager)
+├── platform-deploy/            # Cluster-wide GitOps CRs (ClusterIssuer, ClusterSecretStore, Gateway, Velero)
+└── docs/                       # Application architecture and development docs
 ```
+
+Planned:
+- `deploy/` — Application Kustomize manifests (`base/` + `overlays/` + per-env `SecretStore`/`ExternalSecret` + `HTTPRoute`)
 
 ## Attribution
 
-Base application microservices and protocol buffer definitions are derived from [GoogleCloudPlatform/microservices-demo](https://github.com/GoogleCloudPlatform/microservices-demo) (see [`LICENSE.upstream`](./LICENSE.upstream)).
+Base application microservices and protocol buffer definitions are derived from [GoogleCloudPlatform/microservices-demo](https://github.com/GoogleCloudPlatform/microservices-demo).
