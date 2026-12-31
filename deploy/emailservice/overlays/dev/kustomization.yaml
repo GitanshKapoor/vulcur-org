@@ -3,7 +3,6 @@ kind: Kustomization
 namespace: vulcur-dev
 resources:
   - ../../base
-  - cert.yaml
   - configmap.yaml
 images:
   - name: emailservice

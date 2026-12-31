@@ -28,6 +28,13 @@ variable "engine_version" {
   default = "16.4"
 }
 
+variable "master_password" {
+  description = "Master DB password (set via tfvars or TF_VAR_master_password)"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "db_name" {
   type    = string
   default = "vulcur"

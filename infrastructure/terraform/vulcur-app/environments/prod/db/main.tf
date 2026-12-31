@@ -18,6 +18,7 @@ module "db" {
   allowed_cidr_blocks     = data.terraform_remote_state.networking.outputs.private_subnet_cidrs
   engine_version          = var.engine_version
   db_name                 = var.db_name
+  master_password         = var.master_password
   instance_count          = var.instance_count
   instance_class          = var.instance_class
   backup_retention_period = var.backup_retention_period
