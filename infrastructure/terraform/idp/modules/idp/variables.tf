@@ -50,5 +50,5 @@ variable "velero_chart_version" {
 
 variable "aws_gateway_controller_chart_version" {
   type    = string
-  default = "1.1.3"
+  default = ""
 }

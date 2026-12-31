@@ -120,7 +120,10 @@ resource "helm_release" "cert_manager" {
     value = "true"
   }
 
-  depends_on = [aws_eks_pod_identity_association.cert_manager]
+  depends_on = [
+    aws_eks_pod_identity_association.cert_manager,
+    helm_release.aws_gateway_controller
+  ]
 }
 
 # 5. Velero (S3 backup bucket + Pod Identity binding + Helm release)
@@ -160,6 +163,11 @@ resource "helm_release" "velero" {
   version          = var.velero_chart_version
   namespace        = "velero"
   create_namespace = true
+
+  set {
+    name  = "upgradeCRDs"
+    value = "false"
+  }
 
   set {
     name  = "initContainers[0].name"
@@ -246,7 +254,7 @@ resource "helm_release" "aws_gateway_controller" {
   name             = "aws-gateway-controller"
   repository       = "oci://public.ecr.aws/aws-application-networking-k8s"
   chart            = "aws-gateway-controller-chart"
-  version          = var.aws_gateway_controller_chart_version
+  version          = var.aws_gateway_controller_chart_version != "" ? var.aws_gateway_controller_chart_version : null
   namespace        = "aws-application-networking-system"
   create_namespace = true
 
