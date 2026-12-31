@@ -21,6 +21,7 @@ spec:
   parentRefs:
     - name: vulcur-gateway
       namespace: gateway-system
+      sectionName: https
   hostnames:
     - argocd-prod-utils.gikops.site
   rules:
@@ -54,6 +55,7 @@ spec:
   parentRefs:
     - name: vulcur-gateway
       namespace: gateway-system
+      sectionName: https
   hostnames:
     - argorollout-prod-utils.gikops.site
   rules:

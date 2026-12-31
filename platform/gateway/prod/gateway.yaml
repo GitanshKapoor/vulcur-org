@@ -10,6 +10,22 @@ kind: Namespace
 metadata:
   name: gateway-system
 ---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: vulcur-gateway-tls
+  namespace: gateway-system
+spec:
+  secretName: vulcur-gateway-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - gikops.site
+    - www.gikops.site
+    - argocd-prod-utils.gikops.site
+    - argorollout-prod-utils.gikops.site
+---
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -37,3 +53,21 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+---
+# Global HTTP -> HTTPS 301 redirect for all routes on port 80
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: http-to-https-redirect
+  namespace: gateway-system
+spec:
+  parentRefs:
+    - name: vulcur-gateway
+      namespace: gateway-system
+      sectionName: http
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

@@ -6,6 +6,7 @@ spec:
   parentRefs:
     - name: vulcur-gateway
       namespace: gateway-system
+      sectionName: https
   hostnames:
     - dev.gikops.site
   rules:

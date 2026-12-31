@@ -15,7 +15,7 @@ data "aws_iam_policy_document" "pod_identity_assume" {
   }
 }
 
-# 1. Argo CD (GitOps CD)
+# 1. Argo CD (GitOps CD — TLS terminated at Envoy Gateway)
 resource "helm_release" "argocd" {
   name             = "argocd"
   repository       = "https://argoproj.github.io/argo-helm"
@@ -23,6 +23,11 @@ resource "helm_release" "argocd" {
   version          = var.argocd_chart_version
   namespace        = "argocd"
   create_namespace = true
+
+  set {
+    name  = "configs.params.server\\.insecure"
+    value = "true"
+  }
 }
 
 # 2. Argo Rollouts (Canary / Blue-Green progressive delivery + Dashboard)
