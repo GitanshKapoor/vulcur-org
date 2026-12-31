@@ -122,7 +122,7 @@ resource "helm_release" "cert_manager" {
 
   depends_on = [
     aws_eks_pod_identity_association.cert_manager,
-    helm_release.aws_gateway_controller
+    helm_release.envoy_gateway
   ]
 }
 
@@ -247,56 +247,12 @@ resource "helm_release" "velero" {
   depends_on = [aws_eks_pod_identity_association.velero]
 }
 
-# 6. AWS Gateway API Controller (native AWS Gateway API via VPC Lattice)
-resource "aws_iam_role" "aws_gateway_controller" {
-  name               = "${var.project_name}-${var.environment}-aws-gateway-controller-role"
-  assume_role_policy = data.aws_iam_policy_document.pod_identity_assume.json
-}
-
-resource "aws_iam_role_policy_attachment" "aws_gateway_controller" {
-  role       = aws_iam_role.aws_gateway_controller.name
-  policy_arn = "arn:aws:iam::aws:policy/VPCLatticeFullAccess"
-}
-
-resource "aws_eks_pod_identity_association" "aws_gateway_controller" {
-  cluster_name    = var.cluster_name
-  namespace       = "aws-application-networking-system"
-  service_account = "gateway-api-controller"
-  role_arn        = aws_iam_role.aws_gateway_controller.arn
-}
-
-resource "helm_release" "aws_gateway_controller" {
-  name             = "aws-gateway-controller"
-  repository       = "oci://public.ecr.aws/aws-application-networking-k8s"
-  chart            = "aws-gateway-controller-chart"
-  version          = var.aws_gateway_controller_chart_version != "" ? var.aws_gateway_controller_chart_version : null
-  namespace        = "aws-application-networking-system"
+# 6. Envoy Gateway (Gateway API controller + CRDs)
+resource "helm_release" "envoy_gateway" {
+  name             = "envoy-gateway"
+  repository       = "oci://docker.io/envoyproxy"
+  chart            = "gateway-helm"
+  version          = var.envoy_gateway_chart_version
+  namespace        = "envoy-gateway-system"
   create_namespace = true
-
-  set {
-    name  = "awsRegion"
-    value = var.aws_region
-  }
-
-  set {
-    name  = "awsAccountId"
-    value = data.aws_caller_identity.current.account_id
-  }
-
-  set {
-    name  = "serviceAccount.name"
-    value = "gateway-api-controller"
-  }
-
-  set {
-    name  = "clusterName"
-    value = var.cluster_name
-  }
-
-  set {
-    name  = "clusterVpcId"
-    value = var.vpc_id
-  }
-
-  depends_on = [aws_eks_pod_identity_association.aws_gateway_controller]
 }

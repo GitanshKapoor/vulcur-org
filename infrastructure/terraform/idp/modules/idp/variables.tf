@@ -55,7 +55,7 @@ variable "velero_chart_version" {
   default = "8.1.0"
 }
 
-variable "aws_gateway_controller_chart_version" {
+variable "envoy_gateway_chart_version" {
   type    = string
-  default = "v2.5.0"
+  default = "v1.3.0"
 }
