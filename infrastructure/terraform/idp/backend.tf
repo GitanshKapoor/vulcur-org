@@ -17,7 +17,6 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "REPLACE_WITH_YOUR_TF_STATE_BUCKET"
     key          = "vulcur/dev/idp.tfstate"
     region       = "us-east-1"
     encrypt      = true

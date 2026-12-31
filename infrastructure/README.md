@@ -2,8 +2,8 @@
 
 Terraform infrastructure-as-code for **Vulcur Org**, separated into two ownership domains with isolated S3 state files:
 
-1. **[`vulcur-app/`](./terraform/vulcur-app)** — Core cloud infrastructure for the application (VPC networking, IAM, Aurora PostgreSQL, EKS compute).
-2. **[`idp/`](./terraform/idp)** — DevOps & Platform engineering layer (Argo CD, External Secrets Operator, Velero, cert-manager, Gateway API / Ingress controllers, observability).
+1. **[`vulcur-app/`](./terraform/vulcur-app)** — Core AWS infrastructure (`networking`, `iam`, `ecr`, `db`, `compute`) across `dev`, `uat`, and `prod`.
+2. **[`idp/`](./terraform/idp)** — DevOps & Platform add-ons (`Argo CD`, `Argo Rollouts`, `Argo CD Image Updater`, `External Secrets Operator`, `Velero`, `cert-manager`, `AWS Gateway API Controller`).
 
 ## Directory Structure
 
@@ -11,26 +11,61 @@ Terraform infrastructure-as-code for **Vulcur Org**, separated into two ownershi
 infrastructure/
 ├── README.md
 └── terraform/
-    ├── vulcur-app/              # Application cloud infrastructure
+    ├── vulcur-app/
     │   ├── modules/
-    │   │   ├── networking/      # VPC, subnets, IGW, NAT, route tables
-    │   │   ├── iam/             # EKS cluster/node roles & Pod Identity workload roles
-    │   │   ├── db/              # Aurora PostgreSQL cluster & Secrets Manager secret
-    │   │   └── compute/         # EKS cluster, node groups, add-ons & Pod Identity bindings
+    │   │   ├── networking/      # VPC, public/private subnets, IGW, NAT, locked SG
+    │   │   ├── iam/             # GitHub OIDC, EKS roles, least-privilege ESO & Velero roles
+    │   │   ├── ecr/             # Immutable ECR repos + lifecycle policies for 11 services
+    │   │   ├── db/              # Aurora PostgreSQL cluster + Secrets Manager secret
+    │   │   └── compute/         # EKS 1.31 cluster (us-east-1), node group, add-ons, Pod Identity
     │   └── environments/
-    │       ├── dev/             # 01-networking, 02-iam, 03-db, 04-compute
-    │       ├── uat/             # 01-networking, 02-iam, 03-db, 04-compute
-    │       └── prod/            # 01-networking, 02-iam, 03-db, 04-compute
-    └── idp/                     # DevOps & Platform layer
-        └── ...                  # State key: vulcur/<env>/idp.tfstate
+    │       ├── dev/             # networking, iam, ecr, db, compute
+    │       ├── uat/             # networking, iam, ecr, db, compute
+    │       └── prod/            # networking, iam, ecr, db, compute
+    └── idp/                     # Platform add-ons (state key: vulcur/<env>/idp.tfstate)
 ```
 
-## Apply Order
+## 1. Prerequisites: Create the S3 State Bucket
 
-For each environment (`dev`, `uat`, `prod`):
+Create the Terraform state bucket once before running `terraform init`:
 
-1. `vulcur-app/environments/<env>/01-networking`
-2. `vulcur-app/environments/<env>/02-iam`
-3. `vulcur-app/environments/<env>/03-db`
-4. `vulcur-app/environments/<env>/04-compute`
-5. `idp` (reads EKS outputs from `04-compute` via `terraform_remote_state`)
+```sh
+export AWS_REGION="us-east-1"
+export TF_STATE_BUCKET="<your-unique-state-bucket>"
+export TF_VAR_state_bucket="$TF_STATE_BUCKET"
+
+aws s3 mb "s3://${TF_STATE_BUCKET}" --region "$AWS_REGION"
+aws s3api put-bucket-versioning \
+  --bucket "$TF_STATE_BUCKET" \
+  --versioning-configuration Status=Enabled
+```
+
+## 2. Deploy an Environment (`dev`, `uat`, or `prod`)
+
+Set `TARGET_ENV` to `dev`, `uat`, or `prod` and apply the layers in order:
+
+```sh
+export TARGET_ENV="dev"   # change to "uat" or "prod"
+
+for layer in networking iam ecr db compute; do
+  echo "=== Deploying ${TARGET_ENV}/${layer} ==="
+  terraform -chdir="infrastructure/terraform/vulcur-app/environments/${TARGET_ENV}/${layer}" \
+    init -backend-config="bucket=${TF_STATE_BUCKET}"
+  terraform -chdir="infrastructure/terraform/vulcur-app/environments/${TARGET_ENV}/${layer}" \
+    apply -auto-approve
+done
+```
+
+### Deploy Platform Add-ons (`idp/`)
+
+Once `compute` is up for your target environment:
+
+```sh
+terraform -chdir="infrastructure/terraform/idp" \
+  init -backend-config="bucket=${TF_STATE_BUCKET}" -backend-config="key=vulcur/${TARGET_ENV}/idp.tfstate"
+
+terraform -chdir="infrastructure/terraform/idp" \
+  apply -var="environment=${TARGET_ENV}"
+```
+
+> **Note:** On `dev`/`uat`/`prod`, if you want to restrict VPN access to the VPC or EKS API, set `vpn_cidrs` in `networking/terraform.tfvars` (and `public_access_cidrs` in `compute/terraform.tfvars` if enabling public API access).

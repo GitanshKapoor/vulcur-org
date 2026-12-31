@@ -4,8 +4,20 @@ variable "project_name" {
 }
 
 variable "environment" {
-  description = "Deployment environment (e.g. dev, staging, prod)"
+  description = "Deployment environment (e.g. dev, uat, prod)"
   type        = string
+}
+
+variable "cluster_suffix" {
+  description = "Unique cluster suffix (e.g. use1-01) to support multi-cluster HA in prod"
+  type        = string
+  default     = "use1-01"
+}
+
+variable "kubernetes_version" {
+  description = "EKS Kubernetes version"
+  type        = string
+  default     = "1.31"
 }
 
 variable "vpc_id" {
@@ -18,6 +30,12 @@ variable "private_subnet_ids" {
   type        = list(string)
 }
 
+variable "additional_security_group_ids" {
+  description = "Additional security group IDs to attach to EKS control plane"
+  type        = list(string)
+  default     = []
+}
+
 variable "eks_cluster_role_arn" {
   description = "IAM role ARN for EKS control plane"
   type        = string
@@ -26,4 +44,61 @@ variable "eks_cluster_role_arn" {
 variable "eks_node_role_arn" {
   description = "IAM role ARN for EKS worker nodes"
   type        = string
+}
+
+variable "ebs_csi_role_arn" {
+  description = "Pod Identity IAM role ARN for EBS CSI driver"
+  type        = string
+  default     = ""
+}
+
+variable "eso_role_arn" {
+  description = "Pod Identity IAM role ARN for External Secrets Operator"
+  type        = string
+  default     = ""
+}
+
+variable "endpoint_public_access" {
+  description = "Enable public EKS API endpoint (restrict with public_access_cidrs in prod)"
+  type        = bool
+  default     = true
+}
+
+variable "public_access_cidrs" {
+  description = "CIDR blocks allowed to reach the public EKS API endpoint"
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
+}
+
+variable "enabled_cluster_log_types" {
+  description = "EKS control plane log types to enable"
+  type        = list(string)
+  default     = ["api", "audit", "authenticator"]
+}
+
+variable "node_instance_types" {
+  description = "EC2 instance types for the managed node group"
+  type        = list(string)
+  default     = ["t3.medium"]
+}
+
+variable "node_capacity_type" {
+  description = "Capacity type (ON_DEMAND or SPOT)"
+  type        = string
+  default     = "ON_DEMAND"
+}
+
+variable "node_desired_size" {
+  type    = number
+  default = 2
+}
+
+variable "node_min_size" {
+  type    = number
+  default = 2
+}
+
+variable "node_max_size" {
+  type    = number
+  default = 4
 }

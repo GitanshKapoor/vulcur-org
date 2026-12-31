@@ -32,11 +32,21 @@ vulcur-org/
 ├── db/                         # Aurora PostgreSQL schema and seed script (aurora-init.sql)
 ├── infrastructure/             # Terraform IaC (see infrastructure/README.md)
 │   └── terraform/
-│       ├── vulcur-app/         # Core AWS infra (modules + dev/uat/prod environments)
-│       └── idp/                # DevOps & Platform add-ons (Argo CD, ESO, Velero, cert-manager)
+│       ├── vulcur-app/         # Core AWS infra (networking, iam, ecr, db, compute across dev/uat/prod)
+│       └── idp/                # DevOps & Platform add-ons (Argo CD, Rollouts, Image Updater, ESO, Velero, cert-manager, Gateway API)
 ├── platform/                   # Cluster-wide GitOps CRs (ClusterIssuer, ClusterSecretStore, Gateway, Velero)
 └── docs/                       # Application architecture and development docs
 ```
+
+## Quickstart: Infrastructure Deployment
+
+1. Create the S3 state bucket before `terraform init`:
+   ```sh
+   export TF_STATE_BUCKET="<your-unique-state-bucket>"
+   export TF_VAR_state_bucket="$TF_STATE_BUCKET"
+   aws s3 mb "s3://${TF_STATE_BUCKET}" --region us-east-1
+   ```
+2. Follow [infrastructure/README.md](./infrastructure/README.md) to deploy `dev`, `uat`, or `prod` (`networking` → `iam` → `ecr` → `db` → `compute` → `idp`).
 
 Planned:
 - `deploy/` — Application Kustomize manifests (`base/` + `overlays/` + per-env `SecretStore`/`ExternalSecret` + `HTTPRoute`)

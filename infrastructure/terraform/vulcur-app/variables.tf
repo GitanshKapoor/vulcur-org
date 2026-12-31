@@ -21,3 +21,9 @@ variable "vpc_cidr" {
   type        = string
   default     = "10.0.0.0/16"
 }
+
+variable "vpn_cidrs" {
+  description = "Constant VPN IP/CIDR(s) allowed into the locked VPC (e.g. [\"<YOUR_VPN_IP>/32\"])"
+  type        = list(string)
+  default     = []
+}

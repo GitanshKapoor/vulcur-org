@@ -17,7 +17,7 @@ infrastructure/terraform/idp/
 
 ## Dependencies
 
-This layer reads the EKS cluster outputs (`cluster_name`, `cluster_endpoint`, `cluster_certificate_authority_data`) from `infrastructure/terraform/vulcur-app/environments/dev/04-compute` via `terraform_remote_state`.
+This layer reads the EKS cluster outputs (`cluster_name`, `cluster_endpoint`, `cluster_certificate_authority_data`) from `infrastructure/terraform/vulcur-app/environments/<env>/compute` via `terraform_remote_state`.
 
 ## Usage
 

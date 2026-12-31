@@ -1,5 +1,5 @@
 # Root module template (optional single-state entry point calling ./modules/*).
-# For isolated per-layer state files, use ./environments/dev/{01-networking,02-iam,03-db,04-compute}.
+# For isolated per-layer state files, use ./environments/<env>/{networking,iam,db,compute}.
 
 module "networking" {
   source = "./modules/networking"
@@ -7,6 +7,7 @@ module "networking" {
   project_name = var.project_name
   environment  = var.environment
   vpc_cidr     = var.vpc_cidr
+  vpn_cidrs    = var.vpn_cidrs
 }
 
 module "iam" {
