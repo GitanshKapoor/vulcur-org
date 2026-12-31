@@ -4,5 +4,5 @@ metadata:
   name: loadgenerator-env-config
 data:
   FRONTEND_ADDR: "frontend.vulcur-prod-frontend.svc.cluster.local:80"
-  USERS: "20"
-  RATE: "5"
+  USERS: "100"
+  RATE: "10"
