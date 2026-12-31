@@ -21,41 +21,25 @@
 ## Architecture
 
 ```mermaid
-flowchart LR
-    User(["Users / Browser"]) -->|"HTTPS (DNS-01 TLS)"| CF["Cloudflare DNS"]
-    CF -->|"TCP 80 / 443"| NLB["AWS NLB"]
-    NLB --> GW["Envoy Gateway<br/>(Gateway API + 301 Redirect)"]
+flowchart TB
+    User(["Users / Admin (VPN)"]) -->|HTTPS| CF["Cloudflare DNS"]
+    CF --> NLB["AWS NLB + Envoy Gateway"]
 
-    subgraph EKS["AWS EKS Cluster (Private Subnets)"]
-        GW -->|"HTTPRoute /"| FE["frontend (Go :8080)"]
-        GW -.->|"HTTPRoute (Utils)"| ARGO["Argo CD & Rollouts UI"]
+    subgraph EKS["AWS EKS (Private Subnets)"]
+        NLB -->|"/"| FE["frontend (Go :8080)"]
+        NLB -.->|"VPN IP Only"| ARGO["Argo CD & Rollouts UI"]
 
-        FE -->|gRPC| CART["cartservice (C# :7070)"]
-        FE -->|gRPC| CAT["productcatalogservice (Go :3550)"]
-        FE -->|gRPC| CHK["checkoutservice (Go :5050)"]
-        FE -->|gRPC| CUR["currencyservice (Node :7000)"]
-        FE -->|gRPC| REC["recommendationservice (Python :8080)"]
-        FE -->|gRPC| SHP["shippingservice (Go :50051)"]
-        FE -->|gRPC| AD["adservice (Java :9555)"]
+        FE -->|gRPC| SVC["Microservices<br/>checkout · cart · catalog · currency<br/>payment · shipping · email · ads · rec"]
 
-        CHK -->|gRPC| PAY["paymentservice (Node :50051)"]
-        CHK -->|gRPC| EML["emailservice (Python :8080)"]
-        CHK -->|gRPC| CART
-        CHK -->|gRPC| CAT
-        CHK -->|gRPC| SHP
-        CHK -->|gRPC| CUR
-
-        ESO["External Secrets Operator"] -.->|"Syncs DB Creds"| CART
-        ESO -.->|"Syncs DB Creds"| CAT
-        ESO -.->|"Syncs CF Token"| CM
-        CM["cert-manager"] -->|"DNS-01"| CF
+        ESO["External Secrets"] -.->|"DB Secret"| SVC
+        ESO -.->|"CF Token"| CM["cert-manager"]
         VEL["Velero"]
     end
 
+    SVC -->|"PostgreSQL :5432"| DB[("Amazon Aurora<br/>PostgreSQL")]
     ESO -->|"Pod Identity"| SM["AWS Secrets Manager"]
+    CM -->|"DNS-01"| CF
     VEL -->|"Pod Identity"| S3["S3 Backups + EBS Snapshots"]
-    CART -->|"PostgreSQL :5432"| DB[("Amazon Aurora<br/>PostgreSQL")]
-    CAT -->|"PostgreSQL :5432"| DB
 ```
 
 ---
