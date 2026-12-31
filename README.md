@@ -32,7 +32,7 @@ vulcur-org/
 ├── db/                         # Aurora PostgreSQL schema and seed script (aurora-init.sql)
 ├── infrastructure/             # Terraform IaC (see infrastructure/README.md)
 │   └── terraform/
-│       ├── vulcur-app/         # Core AWS infra (networking, IAM, Aurora DB, EKS)
+│       ├── vulcur-app/         # Core AWS infra (modules + dev/uat/prod environments)
 │       └── idp/                # DevOps & Platform add-ons (Argo CD, ESO, Velero, cert-manager)
 ├── platform/                   # Cluster-wide GitOps CRs (ClusterIssuer, ClusterSecretStore, Gateway, Velero)
 └── docs/                       # Application architecture and development docs
