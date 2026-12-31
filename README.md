@@ -91,11 +91,15 @@ vulcur-org/
 
 ---
 
-## Storefront Preview
+## Storefront & GitOps Preview
 
 | Home Page | Checkout Screen |
 | :---: | :---: |
 | [![Storefront Home](./docs/img/online-boutique-frontend-1.png)](./docs/img/online-boutique-frontend-1.png) | [![Checkout Flow](./docs/img/online-boutique-frontend-2.png)](./docs/img/online-boutique-frontend-2.png) |
+
+### Argo CD (15/15 Synced & Healthy)
+
+[![Argo CD Prod Applications](./docs/images/argocd-prod.jpg)](./docs/images/argocd-prod.jpg)
 
 ---
 

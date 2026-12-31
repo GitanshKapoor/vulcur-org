@@ -19,6 +19,7 @@ Before you start, make sure you have:
 3. **Domain & Cloudflare DNS Token (for TLS & Gateway):**
    - Create a Cloudflare API Token (`Zone:DNS:Edit` for your domain). Pass it to `idp` Terraform via `export TF_VAR_cloudflare_api_token="<YOUR_TOKEN>"` (or a gitignored `secrets.auto.tfvars` file—never commit secrets to `terraform.tfvars`). Terraform creates `vulcur/${ENV}/cloudflare-token` in AWS Secrets Manager and ESO syncs it to `cert-manager`.
    - Update `hostnames:` in `deploy/frontend/overlays/${ENV}/httproute.yaml`, `deploy/frontend/overlays/${ENV}/cert.yaml`, and `platform/gateway/prod/utils-routes.yaml` to match your domain.
+   - Update `clientCIDRs:` in `platform/gateway/prod/utils-routes.yaml` to your own VPN/office public IP (`/32`) so Envoy Gateway allows you to access the Argo CD and Argo Rollouts UIs (otherwise you will receive `403`).
 4. **Terraform S3 Backend (`backend.tf`):**
    - `prod` is pre-configured with `bucket = "vulcur-app-prod-tfstate"` in `backend.tf`.
    - For `dev` or `uat`, uncomment and set `bucket = "vulcur-app-<env>-tfstate"` in each layer's `backend.tf` (or pass `-backend-config="bucket=${TF_STATE_BUCKET}"` during `terraform init`).
