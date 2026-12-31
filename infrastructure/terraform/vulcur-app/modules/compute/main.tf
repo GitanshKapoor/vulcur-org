@@ -35,6 +35,7 @@ resource "aws_eks_node_group" "default" {
   node_role_arn   = var.eks_node_role_arn
   subnet_ids      = var.private_subnet_ids
 
+  ami_type       = var.node_ami_type
   instance_types = var.node_instance_types
   capacity_type  = var.node_capacity_type
 

@@ -82,6 +82,12 @@ variable "node_instance_types" {
   default     = ["t3.medium"]
 }
 
+variable "node_ami_type" {
+  description = "EKS node group AMI type (AL2023_x86_64_STANDARD for EKS 1.31+)"
+  type        = string
+  default     = "AL2023_x86_64_STANDARD"
+}
+
 variable "node_capacity_type" {
   description = "Capacity type (ON_DEMAND or SPOT)"
   type        = string
