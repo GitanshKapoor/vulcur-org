@@ -1,1 +1,176 @@
-# Add Argo CD root Application / ApplicationSet manifests pointing to platform/ and deploy/overlays/
+# Argo CD AppProjects for strict separation between Platform and Application workloads
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Cluster-wide platform resources (ESO, cert-manager, Gateway, Velero)
+  sourceRepos:
+    - https://github.com/GitanshKapoor/vulcur-org.git
+  destinations:
+    - namespace: argocd
+      server: https://kubernetes.default.svc
+    - namespace: gateway-system
+      server: https://kubernetes.default.svc
+    - namespace: cert-manager
+      server: https://kubernetes.default.svc
+    - namespace: external-secrets
+      server: https://kubernetes.default.svc
+    - namespace: velero
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: vulcur-app
+  namespace: argocd
+spec:
+  description: Vulcur e-commerce microservices
+  sourceRepos:
+    - https://github.com/GitanshKapoor/vulcur-org.git
+  destinations:
+    - namespace: vulcur-dev
+      server: https://kubernetes.default.svc
+    - namespace: vulcur-uat
+      server: https://kubernetes.default.svc
+    - namespace: vulcur-prod
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+---
+# Dedicated Platform Applications (one Argo CD Application per IDP tool)
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-eso
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+    targetRevision: main
+    path: platform/eso
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: external-secrets
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-cert-manager
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+    targetRevision: main
+    path: platform/cert-manager
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-gateway
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+    targetRevision: main
+    path: platform/gateway
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gateway-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-velero
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+    targetRevision: main
+    path: platform/velero
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: velero
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+---
+# Per-service ApplicationSet (11 independent Argo CD Applications)
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: vulcur-microservices
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - service: frontend
+          - service: cartservice
+          - service: productcatalogservice
+          - service: currencyservice
+          - service: paymentservice
+          - service: shippingservice
+          - service: emailservice
+          - service: checkoutservice
+          - service: recommendationservice
+          - service: adservice
+          - service: loadgenerator
+  template:
+    metadata:
+      name: "vulcur-prod-{{service}}"
+      namespace: argocd
+    spec:
+      project: vulcur-app
+      source:
+        repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+        targetRevision: main
+        path: "deploy/{{service}}/overlays/prod"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: vulcur-prod
+      ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          jsonPointers:
+            - /spec/replicas
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - RespectIgnoreDifferences=true

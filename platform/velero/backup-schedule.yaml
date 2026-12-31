@@ -1,1 +1,42 @@
-# Add Velero BackupStorageLocation / Schedule manifests here (kind: Schedule)
+# Cluster-level Velero backup schedule (platform + namespaces)
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: vulcur-cluster-daily-backup
+  namespace: velero
+spec:
+  schedule: "0 2 * * *"
+  template:
+    includedNamespaces:
+      - vulcur-prod
+      - gateway-system
+      - argocd
+    snapshotVolumes: true
+    ttl: 168h0m0s
+    storageLocation: default
+    volumeSnapshotLocations:
+      - default
+---
+# Service-level Velero snapshot schedule (scoped by labelSelector)
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: vulcur-service-hourly-snapshot
+  namespace: velero
+spec:
+  schedule: "0 * * * *"
+  template:
+    includedNamespaces:
+      - vulcur-prod
+    labelSelector:
+      matchExpressions:
+        - key: app
+          operator: In
+          values:
+            - cartservice
+            - productcatalogservice
+    snapshotVolumes: true
+    ttl: 72h0m0s
+    storageLocation: default
+    volumeSnapshotLocations:
+      - default

@@ -1,0 +1,11 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: productcatalogservice-tls
+spec:
+  secretName: productcatalogservice-tls
+  issuerRef:
+    name: letsencrypt-staging
+    kind: ClusterIssuer
+  dnsNames:
+    - productcatalogservice.vulcur-dev.internal

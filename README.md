@@ -21,7 +21,6 @@ The platform is composed of polyglot microservices communicating over gRPC (defi
 | [`recommendationservice`](./src/recommendationservice) | Python | Generates product recommendations based on cart contents. |
 | [`adservice`](./src/adservice) | Java | Serves contextual text advertisements. |
 | [`loadgenerator`](./src/loadgenerator) | Python / Locust | Simulates realistic user traffic against the frontend. |
-| [`shoppingassistantservice`](./src/shoppingassistantservice) | Python | AI-powered shopping assistant service. |
 
 ## Repository Structure
 

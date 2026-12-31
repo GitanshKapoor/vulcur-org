@@ -56,9 +56,3 @@ variable "aws_gateway_controller_chart_version" {
   type        = string
   default     = "1.1.3"
 }
-
-variable "argocd_image_updater_chart_version" {
-  description = "Helm chart version for Argo CD Image Updater"
-  type        = string
-  default     = "0.11.0"
-}

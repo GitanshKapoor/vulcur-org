@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-env-config
+data:
+  ENV_PLATFORM: aws
+  FRONTEND_MESSAGE: "UAT Environment"
+  BANNER_COLOR: "#fb8c00"

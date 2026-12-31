@@ -1,0 +1,12 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgenerator
+spec:
+  template:
+    spec:
+      containers:
+        - name: loadgenerator
+          envFrom:
+            - configMapRef:
+                name: loadgenerator-env-config
