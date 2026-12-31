@@ -13,7 +13,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "vulcur-app-prod-tfstate"
+    bucket       = "vulcur-app-prod-tfstate" ## Prod S3 state bucket (replace if using your own)
     key          = "vulcur/prod/db.tfstate"
     region       = "us-east-1"
     encrypt      = true
