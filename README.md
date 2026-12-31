@@ -32,10 +32,6 @@ vulcur-org/
 └── docs/       # Application architecture and development docs
 ```
 
-Planned infrastructure directories:
-- `terraform/` — Cloud infrastructure provisioning (IaC)
-- `k8s/` — Kubernetes workloads, services, and Gateway API resources
-
 ## Attribution
 
 Base application microservices and protocol buffer definitions are derived from [GoogleCloudPlatform/microservices-demo](https://github.com/GoogleCloudPlatform/microservices-demo) (see [`LICENSE.upstream`](./LICENSE.upstream)).
