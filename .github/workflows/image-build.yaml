@@ -1,0 +1,249 @@
+name: CI/CD — Build, Scan, Sign & Push to ECR
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - ".github/workflows/image-build.yaml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - ".github/workflows/image-build.yaml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment (must match GitHub Environment & IAM OIDC role)"
+        required: true
+        default: "prod"
+        type: choice
+        options: [dev, uat, prod]
+
+permissions:
+  id-token: write
+  contents: read
+  security-events: write
+
+env:
+  AWS_REGION: us-east-1
+  AWS_ACCOUNT_ID: "394525343105"
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      services: ${{ steps.filter.outputs.changes }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect changed services
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            adservice:
+              - 'src/adservice/**'
+              - '.github/workflows/image-build.yaml'
+            cartservice:
+              - 'src/cartservice/**'
+              - '.github/workflows/image-build.yaml'
+            checkoutservice:
+              - 'src/checkoutservice/**'
+              - '.github/workflows/image-build.yaml'
+            currencyservice:
+              - 'src/currencyservice/**'
+              - '.github/workflows/image-build.yaml'
+            emailservice:
+              - 'src/emailservice/**'
+              - '.github/workflows/image-build.yaml'
+            frontend:
+              - 'src/frontend/**'
+              - '.github/workflows/image-build.yaml'
+            loadgenerator:
+              - 'src/loadgenerator/**'
+              - '.github/workflows/image-build.yaml'
+            paymentservice:
+              - 'src/paymentservice/**'
+              - '.github/workflows/image-build.yaml'
+            productcatalogservice:
+              - 'src/productcatalogservice/**'
+              - '.github/workflows/image-build.yaml'
+            recommendationservice:
+              - 'src/recommendationservice/**'
+              - '.github/workflows/image-build.yaml'
+            shippingservice:
+              - 'src/shippingservice/**'
+              - '.github/workflows/image-build.yaml'
+
+  unit-test:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.services != '[]' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ github.event_name == 'workflow_dispatch' && fromJson('["adservice","cartservice","checkoutservice","currencyservice","emailservice","frontend","loadgenerator","paymentservice","productcatalogservice","recommendationservice","shippingservice"]') || fromJson(needs.detect-changes.outputs.services) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        if: contains(fromJson('["checkoutservice","frontend","productcatalogservice","shippingservice"]'), matrix.service)
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Set up .NET
+        if: matrix.service == 'cartservice'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Set up Node.js
+        if: contains(fromJson('["currencyservice","paymentservice"]'), matrix.service)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Java
+        if: matrix.service == 'adservice'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python
+        if: contains(fromJson('["emailservice","loadgenerator","recommendationservice"]'), matrix.service)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit Test (${{ matrix.service }})
+        run: |
+          set -euo pipefail
+          case "${{ matrix.service }}" in
+            checkoutservice|frontend|productcatalogservice|shippingservice)
+              cd "src/${{ matrix.service }}" && go test -v ./...
+              ;;
+            cartservice)
+              dotnet test src/cartservice/tests/cartservice.tests.csproj
+              ;;
+            currencyservice|paymentservice)
+              cd "src/${{ matrix.service }}" && npm ci && npm test --if-present
+              ;;
+            adservice)
+              cd src/adservice && chmod +x gradlew && ./gradlew test
+              ;;
+            emailservice|loadgenerator|recommendationservice)
+              python3 -m compileall -q "src/${{ matrix.service }}"
+              ;;
+          esac
+
+  sast:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.services != '[]' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: SAST Scan (Semgrep)
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: p/default
+          generateSarif: "1"
+        env:
+          SEMGREP_SARIF_FILE: semgrep.sarif
+
+      - name: Upload SAST SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif
+          category: sast-semgrep
+
+  trivy-dockerfile:
+    needs: detect-changes
+    if: ${{ needs.detect-changes.outputs.services != '[]' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ github.event_name == 'workflow_dispatch' && fromJson('["adservice","cartservice","checkoutservice","currencyservice","emailservice","frontend","loadgenerator","paymentservice","productcatalogservice","recommendationservice","shippingservice"]') || fromJson(needs.detect-changes.outputs.services) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Trivy - Dockerfile Scan (${{ matrix.service }})
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: config,secret
+          scan-ref: "src/${{ matrix.service }}"
+          severity: CRITICAL,HIGH
+          exit-code: "0"
+
+  build-scan-sign-push:
+    needs: [detect-changes, unit-test, sast, trivy-dockerfile]
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect-changes.outputs.services != '[]') || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'prod' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ github.event_name == 'workflow_dispatch' && fromJson('["adservice","cartservice","checkoutservice","currencyservice","emailservice","frontend","loadgenerator","paymentservice","productcatalogservice","recommendationservice","shippingservice"]') || fromJson(needs.detect-changes.outputs.services) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/vulcur-${{ inputs.environment || 'prod' }}-gha-oidc-role
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Image (${{ matrix.service }})
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.service == 'cartservice' && 'src/cartservice/src' || format('src/{0}', matrix.service) }}
+          platforms: linux/amd64
+          load: true
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/vulcur/${{ inputs.environment || 'prod' }}/${{ matrix.service }}:${{ github.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/vulcur/${{ inputs.environment || 'prod' }}/${{ matrix.service }}:latest
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+      - name: Trivy Scan - SCA (${{ matrix.service }})
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: image,secret
+          image-ref: "${{ steps.login-ecr.outputs.registry }}/vulcur/${{ inputs.environment || 'prod' }}/${{ matrix.service }}:${{ github.sha }}"
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Push to ECR (${{ matrix.service }})
+        id: push
+        run: |
+          ECR_REPO="${{ steps.login-ecr.outputs.registry }}/vulcur/${{ inputs.environment || 'prod' }}/${{ matrix.service }}"
+          docker push "${ECR_REPO}:${{ github.sha }}"
+          docker push "${ECR_REPO}:latest"
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "${ECR_REPO}:${{ github.sha }}" | cut -d'@' -f2)
+          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign Image with Cosign (Keyless OIDC)
+        run: |
+          ECR_REPO="${{ steps.login-ecr.outputs.registry }}/vulcur/${{ inputs.environment || 'prod' }}/${{ matrix.service }}"
+          cosign sign --yes "${ECR_REPO}@${{ steps.push.outputs.digest }}"
