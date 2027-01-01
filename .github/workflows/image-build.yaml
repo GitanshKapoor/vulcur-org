@@ -311,7 +311,6 @@ jobs:
           tags: |
             ${{ steps.login-ecr.outputs.registry }}/vulcur/${{ inputs.environment || 'prod' }}/${{ matrix.service }}:${{ needs.detect-changes.outputs.semver_tag }}
             ${{ steps.login-ecr.outputs.registry }}/vulcur/${{ inputs.environment || 'prod' }}/${{ matrix.service }}:${{ github.sha }}
-            ${{ steps.login-ecr.outputs.registry }}/vulcur/${{ inputs.environment || 'prod' }}/${{ matrix.service }}:latest
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
@@ -330,7 +329,6 @@ jobs:
           ECR_REPO="${{ steps.login-ecr.outputs.registry }}/vulcur/${{ inputs.environment || 'prod' }}/${{ matrix.service }}"
           docker push "${ECR_REPO}:${{ needs.detect-changes.outputs.semver_tag }}"
           docker push "${ECR_REPO}:${{ github.sha }}"
-          docker push "${ECR_REPO}:latest"
           DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "${ECR_REPO}:${{ github.sha }}" | cut -d'@' -f2)
           echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
 
