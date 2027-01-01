@@ -4,14 +4,13 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths:
-      - "src/**"
-      - ".github/workflows/image-build.yaml"
   pull_request:
     branches: [main]
     paths:
       - "src/**"
       - ".github/workflows/image-build.yaml"
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       environment:
@@ -128,12 +127,12 @@ jobs:
 
   unit-test:
     needs: detect-changes
-    if: ${{ needs.detect-changes.outputs.services != '[]' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ needs.detect-changes.outputs.services != '[]' || github.event_name == 'workflow_dispatch' || github.event_name == 'release' || github.ref_type == 'tag' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        service: ${{ github.event_name == 'workflow_dispatch' && fromJson('["adservice","cartservice","checkoutservice","currencyservice","emailservice","frontend","loadgenerator","paymentservice","productcatalogservice","recommendationservice","shippingservice"]') || fromJson(needs.detect-changes.outputs.services) }}
+        service: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'release' || github.ref_type == 'tag') && fromJson('["adservice","cartservice","checkoutservice","currencyservice","emailservice","frontend","loadgenerator","paymentservice","productcatalogservice","recommendationservice","shippingservice"]') || fromJson(needs.detect-changes.outputs.services) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -211,7 +210,7 @@ jobs:
 
   sast:
     needs: detect-changes
-    if: ${{ needs.detect-changes.outputs.services != '[]' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ needs.detect-changes.outputs.services != '[]' || github.event_name == 'workflow_dispatch' || github.event_name == 'release' || github.ref_type == 'tag' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -247,12 +246,12 @@ jobs:
 
   trivy-dockerfile:
     needs: detect-changes
-    if: ${{ needs.detect-changes.outputs.services != '[]' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ needs.detect-changes.outputs.services != '[]' || github.event_name == 'workflow_dispatch' || github.event_name == 'release' || github.ref_type == 'tag' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        service: ${{ github.event_name == 'workflow_dispatch' && fromJson('["adservice","cartservice","checkoutservice","currencyservice","emailservice","frontend","loadgenerator","paymentservice","productcatalogservice","recommendationservice","shippingservice"]') || fromJson(needs.detect-changes.outputs.services) }}
+        service: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'release' || github.ref_type == 'tag') && fromJson('["adservice","cartservice","checkoutservice","currencyservice","emailservice","frontend","loadgenerator","paymentservice","productcatalogservice","recommendationservice","shippingservice"]') || fromJson(needs.detect-changes.outputs.services) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -280,13 +279,13 @@ jobs:
 
   build-scan-sign-push:
     needs: [detect-changes, unit-test, sast, trivy-dockerfile]
-    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && needs.detect-changes.outputs.services != '[]') || github.event_name == 'workflow_dispatch' }}
+    if: ${{ (github.event_name == 'push' && ((github.ref == 'refs/heads/main' && needs.detect-changes.outputs.services != '[]') || startsWith(github.ref, 'refs/tags/v'))) || github.event_name == 'release' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment || 'prod' }}
     strategy:
       fail-fast: false
       matrix:
-        service: ${{ github.event_name == 'workflow_dispatch' && fromJson('["adservice","cartservice","checkoutservice","currencyservice","emailservice","frontend","loadgenerator","paymentservice","productcatalogservice","recommendationservice","shippingservice"]') || fromJson(needs.detect-changes.outputs.services) }}
+        service: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'release' || github.ref_type == 'tag') && fromJson('["adservice","cartservice","checkoutservice","currencyservice","emailservice","frontend","loadgenerator","paymentservice","productcatalogservice","recommendationservice","shippingservice"]') || fromJson(needs.detect-changes.outputs.services) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
