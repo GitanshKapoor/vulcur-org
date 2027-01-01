@@ -3,7 +3,9 @@ name: CI/CD — Build, Scan, Sign & Push to ECR
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    paths:
+      - "src/**"
+      - ".github/workflows/image-build.yaml"
   pull_request:
     branches: [main]
     paths:
@@ -153,7 +155,7 @@ jobs:
         if: contains(fromJson('["currencyservice","paymentservice"]'), matrix.service)
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Set up Java
         if: matrix.service == 'adservice'
@@ -180,7 +182,7 @@ jobs:
                 dotnet test src/cartservice/tests/cartservice.tests.csproj
                 ;;
               currencyservice|paymentservice)
-                cd "src/${{ matrix.service }}" && npm ci && npm test --if-present
+                cd "src/${{ matrix.service }}" && npm ci && if grep -q "no test specified" package.json; then node --check index.js; else npm test; fi
                 ;;
               adservice)
                 cd src/adservice && chmod +x gradlew && ./gradlew test
