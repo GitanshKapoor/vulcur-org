@@ -182,7 +182,7 @@ jobs:
                 dotnet test src/cartservice/tests/cartservice.tests.csproj
                 ;;
               currencyservice|paymentservice)
-                cd "src/${{ matrix.service }}" && npm ci && if grep -q "no test specified" package.json; then node --check index.js; else npm test; fi
+                cd "src/${{ matrix.service }}" && npm ci && if grep -q "no test specified" package.json; then for f in *.js; do node --check "$f"; done; else npm test; fi
                 ;;
               adservice)
                 cd src/adservice && chmod +x gradlew && ./gradlew test
