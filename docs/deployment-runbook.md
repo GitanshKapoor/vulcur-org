@@ -88,9 +88,9 @@ export TF_VAR_cloudflare_api_token="<YOUR_CLOUDFLARE_API_TOKEN>"
 aws eks update-kubeconfig --region "${AWS_REGION}" --name "vulcur-${ENV}-use1-01"
 kubectl get nodes
 
-cd ../../../../../idp/environments/${ENV}
-terraform init -backend-config="bucket=${TF_STATE_BUCKET}"
-terraform apply
+cd ../../../../../idp/environments/prod
+terraform init
+terraform apply --auto-approve
 ```
 
 ---
