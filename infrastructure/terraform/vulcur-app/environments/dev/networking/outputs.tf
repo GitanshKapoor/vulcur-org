@@ -18,6 +18,16 @@ output "private_subnet_cidrs" {
   value       = module.networking.private_subnet_cidrs
 }
 
+output "db_subnet_ids" {
+  description = "Isolated DB subnet IDs"
+  value       = module.networking.db_subnet_ids
+}
+
+output "db_subnet_cidrs" {
+  description = "Isolated DB subnet CIDRs"
+  value       = module.networking.db_subnet_cidrs
+}
+
 output "public_subnet_ids" {
   description = "Public subnet IDs"
   value       = module.networking.public_subnet_ids

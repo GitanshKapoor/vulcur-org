@@ -18,6 +18,16 @@ output "private_subnet_cidrs" {
   value       = aws_subnet.private[*].cidr_block
 }
 
+output "db_subnet_ids" {
+  description = "IDs of the isolated DB subnets"
+  value       = aws_subnet.db[*].id
+}
+
+output "db_subnet_cidrs" {
+  description = "CIDR blocks of the isolated DB subnets"
+  value       = aws_subnet.db[*].cidr_block
+}
+
 output "public_subnet_ids" {
   description = "IDs of the public subnets"
   value       = aws_subnet.public[*].id

@@ -14,7 +14,7 @@ module "db" {
   environment             = var.environment
   db_suffix               = var.db_suffix
   vpc_id                  = data.terraform_remote_state.networking.outputs.vpc_id
-  subnet_ids              = data.terraform_remote_state.networking.outputs.private_subnet_ids
+  subnet_ids              = data.terraform_remote_state.networking.outputs.db_subnet_ids
   allowed_cidr_blocks     = data.terraform_remote_state.networking.outputs.private_subnet_cidrs
   engine_version          = var.engine_version
   db_name                 = var.db_name
