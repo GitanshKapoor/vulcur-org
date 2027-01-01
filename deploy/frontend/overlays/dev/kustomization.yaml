@@ -8,7 +8,7 @@ resources:
   - httproute.yaml
 images:
   - name: frontend
-    newName: 715708573178.dkr.ecr.us-east-1.amazonaws.com/vulcur/dev/frontend
+    newName: 394525343105.dkr.ecr.us-east-1.amazonaws.com/vulcur/dev/frontend
     newTag: latest
 patches:
   - path: deployment-patch.yaml

@@ -6,7 +6,7 @@ resources:
   - configmap.yaml
 images:
   - name: adservice
-    newName: 715708573178.dkr.ecr.us-east-1.amazonaws.com/vulcur/prod/adservice
+    newName: 394525343105.dkr.ecr.us-east-1.amazonaws.com/vulcur/prod/adservice
     newTag: latest
 patches:
   - path: deployment-patch.yaml

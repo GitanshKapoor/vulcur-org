@@ -6,7 +6,7 @@ resources:
   - configmap.yaml
 images:
   - name: currencyservice
-    newName: 715708573178.dkr.ecr.us-east-1.amazonaws.com/vulcur/uat/currencyservice
+    newName: 394525343105.dkr.ecr.us-east-1.amazonaws.com/vulcur/uat/currencyservice
     newTag: latest
 patches:
   - path: deployment-patch.yaml

@@ -6,7 +6,7 @@ resources:
   - configmap.yaml
 images:
   - name: loadgenerator
-    newName: 715708573178.dkr.ecr.us-east-1.amazonaws.com/vulcur/prod/loadgenerator
+    newName: 394525343105.dkr.ecr.us-east-1.amazonaws.com/vulcur/prod/loadgenerator
     newTag: latest
 patches:
   - path: deployment-patch.yaml
