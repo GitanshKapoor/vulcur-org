@@ -228,6 +228,10 @@ spec:
             operator: Equal
             value: idp
             effect: NoSchedule
+          - key: workload
+            operator: Equal
+            value: app
+            effect: NoSchedule
           resources:
             requests:
               cpu: 50m

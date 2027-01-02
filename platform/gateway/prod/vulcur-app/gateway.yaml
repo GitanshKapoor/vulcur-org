@@ -33,6 +33,15 @@ spec:
   provider:
     type: Kubernetes
     kubernetes:
+      envoyDeployment:
+        pod:
+          nodeSelector:
+            workload: idp
+          tolerations:
+            - key: workload
+              operator: Equal
+              value: idp
+              effect: NoSchedule
       envoyService:
         annotations:
           service.beta.kubernetes.io/aws-load-balancer-type: "nlb"

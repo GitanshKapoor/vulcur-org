@@ -20,6 +20,13 @@ spec:
         fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
+      nodeSelector:
+        workload: app
+      tolerations:
+        - key: workload
+          operator: Equal
+          value: app
+          effect: NoSchedule
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: topology.kubernetes.io/zone

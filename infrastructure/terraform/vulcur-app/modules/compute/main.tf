@@ -53,6 +53,12 @@ resource "aws_eks_node_group" "default" {
     workload = "app"
   }
 
+  taint {
+    key    = "workload"
+    value  = "app"
+    effect = "NO_SCHEDULE"
+  }
+
   tags = {
     Name = "${local.cluster_name}-ng"
   }
