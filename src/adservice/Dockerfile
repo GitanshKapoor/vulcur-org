@@ -41,4 +41,6 @@ WORKDIR /app
 COPY --from=builder /app/build/install/hipstershop .
 
 EXPOSE 9555
+USER 1000
+
 ENTRYPOINT ["/app/bin/AdService"]
