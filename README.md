@@ -22,7 +22,7 @@
 
 ```mermaid
 flowchart TB
-    User(["Storefront Users"]) -->|HTTPS| CF["Cloudflare DNS"]
+    User(["User / Traffic"]) -->|HTTPS| CF["Cloudflare DNS"]
     Admin(["Admin / VPN Only"]) -->|HTTPS| CF
     CI(["GitHub Actions (OIDC)"]) -->|"Test · SAST · Trivy · Cosign"| ECR["Amazon ECR"]
 
