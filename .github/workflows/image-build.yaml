@@ -16,6 +16,11 @@ on:
         default: "prod"
         type: choice
         options: [prod]
+      tag:
+        description: "SemVer tag (v0.0.0) for manual runs (optional if HEAD is tagged)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   id-token: write
@@ -49,6 +54,10 @@ jobs:
           if [ "${{ github.ref_type }}" = "tag" ]; then
             if [[ "${{ github.ref_name }}" =~ $SEMVER_REGEX ]]; then
               TAG="${{ github.ref_name }}"
+            fi
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.tag }}" ]; then
+            if [[ "${{ inputs.tag }}" =~ $SEMVER_REGEX ]]; then
+              TAG="${{ inputs.tag }}"
             fi
           else
             TARGET_SHA="${{ github.event_name == 'pull_request' && 'HEAD^2' || 'HEAD' }}"
@@ -144,7 +153,7 @@ jobs:
         if: matrix.service == 'cartservice'
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "9.0.x"
+          dotnet-version: "11.0.x"
 
       - name: Set up Node.js
         if: contains(fromJson('["currencyservice","paymentservice"]'), matrix.service)
