@@ -249,6 +249,13 @@ spec:
           limits:
             cpu: 1000m
             memory: 2560Mi
+        nodeSelector:
+          workload: idp
+        tolerations:
+        - key: workload
+          operator: Equal
+          value: idp
+          effect: NoSchedule
         env:
         - name: SONAR_JDBC_URL
           valueFrom:
@@ -320,6 +327,10 @@ spec:
       - group: gateway.networking.k8s.io
         kind: HTTPRoute
         jqPathExpressions:
+        - .spec.parentRefs[].group
+        - .spec.parentRefs[].kind
+        - .spec.rules[].backendRefs[].group
+        - .spec.rules[].backendRefs[].kind
         - .spec.rules[].backendRefs[].weight
         - .spec.rules[].matches
       - group: external-secrets.io
@@ -328,6 +339,10 @@ spec:
         - .spec.data[].remoteRef.conversionStrategy
         - .spec.data[].remoteRef.decodingStrategy
         - .spec.data[].remoteRef.metadataPolicy
+        - .spec.dataFrom[].extract.conversionStrategy
+        - .spec.dataFrom[].extract.decodingStrategy
+        - .spec.dataFrom[].extract.metadataPolicy
+        - .spec.target.deletionPolicy
       syncPolicy:
         automated:
           prune: true
