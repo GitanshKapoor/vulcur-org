@@ -1,0 +1,120 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: runners-eso-prod
+  namespace: argocd
+  labels:
+    tier: idp
+    env: prod
+spec:
+  project: platform
+  source:
+    repoURL: https://charts.external-secrets.io
+    chart: external-secrets
+    targetRevision: 0.14.3
+    helm:
+      releaseName: external-secrets
+      valuesObject:
+        installCRDs: true
+  destination:
+    server: https://909FED721C841F42150207CA024A9C9C.gr7.us-east-1.eks.amazonaws.com
+    namespace: external-secrets
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: runners-eso-config-prod
+  namespace: argocd
+  labels:
+    tier: idp
+    env: prod
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+    targetRevision: main
+    path: platform/runners/prod
+  destination:
+    server: https://909FED721C841F42150207CA024A9C9C.gr7.us-east-1.eks.amazonaws.com
+    namespace: arc-runners
+  ignoreDifferences:
+  - group: external-secrets.io
+    kind: ExternalSecret
+    jqPathExpressions:
+    - .spec.data[].remoteRef.conversionStrategy
+    - .spec.data[].remoteRef.decodingStrategy
+    - .spec.data[].remoteRef.metadataPolicy
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true
+    - RespectIgnoreDifferences=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: runners-arc-controller-prod
+  namespace: argocd
+  labels:
+    tier: idp
+    env: prod
+spec:
+  project: platform
+  source:
+    repoURL: ghcr.io/actions/actions-runner-controller-charts
+    chart: gha-runner-scale-set-controller
+    targetRevision: 0.10.1
+    helm:
+      releaseName: arc
+  destination:
+    server: https://909FED721C841F42150207CA024A9C9C.gr7.us-east-1.eks.amazonaws.com
+    namespace: arc-systems
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: runners-arc-scale-set-prod
+  namespace: argocd
+  labels:
+    tier: idp
+    env: prod
+spec:
+  project: platform
+  source:
+    repoURL: ghcr.io/actions/actions-runner-controller-charts
+    chart: gha-runner-scale-set
+    targetRevision: 0.10.1
+    helm:
+      releaseName: vulcur-runners
+      valuesObject:
+        githubConfigUrl: https://github.com/GitanshKapoor/vulcur-org
+        githubConfigSecret: github-runner-secret
+        minRunners: 1
+        maxRunners: 4
+  destination:
+    server: https://909FED721C841F42150207CA024A9C9C.gr7.us-east-1.eks.amazonaws.com
+    namespace: arc-runners
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true

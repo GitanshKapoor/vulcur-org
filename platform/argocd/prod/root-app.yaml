@@ -9,6 +9,8 @@ spec:
   - https://github.com/GitanshKapoor/vulcur-org.git
   - https://SonarSource.github.io/helm-chart-sonarqube
   - https://kubernetes-sigs.github.io/node-feature-discovery/charts
+  - https://charts.external-secrets.io
+  - ghcr.io/actions/actions-runner-controller-charts
   destinations:
   - namespace: argocd
     server: https://kubernetes.default.svc
@@ -28,6 +30,12 @@ spec:
     server: https://kubernetes.default.svc
   - namespace: node-feature-discovery
     server: https://kubernetes.default.svc
+  - namespace: external-secrets
+    server: https://909FED721C841F42150207CA024A9C9C.gr7.us-east-1.eks.amazonaws.com
+  - namespace: arc-systems
+    server: https://909FED721C841F42150207CA024A9C9C.gr7.us-east-1.eks.amazonaws.com
+  - namespace: arc-runners
+    server: https://909FED721C841F42150207CA024A9C9C.gr7.us-east-1.eks.amazonaws.com
   clusterResourceWhitelist:
   - group: '*'
     kind: '*'
