@@ -208,6 +208,13 @@ spec:
       releaseName: node-feature-discovery
       valuesObject:
         master:
+          nodeSelector:
+            workload: idp
+          tolerations:
+          - key: workload
+            operator: Equal
+            value: idp
+            effect: NoSchedule
           resources:
             requests:
               cpu: 50m
@@ -229,6 +236,13 @@ spec:
               cpu: 200m
               memory: 128Mi
         gc:
+          nodeSelector:
+            workload: idp
+          tolerations:
+          - key: workload
+            operator: Equal
+            value: idp
+            effect: NoSchedule
           resources:
             requests:
               cpu: 25m
