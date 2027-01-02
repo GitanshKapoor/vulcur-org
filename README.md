@@ -20,6 +20,8 @@
 
 ## Architecture
 
+[![Vulcur Org Architecture](./docs/images/vulcur-architecture.jpg)](./docs/images/vulcur-architecture.jpg)
+
 ```mermaid
 flowchart TB
     User(["User / Traffic"]) -->|HTTPS| CF["Cloudflare DNS"]
