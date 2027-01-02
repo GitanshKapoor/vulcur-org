@@ -235,6 +235,10 @@ spec:
       valuesObject:
         postgresql:
           enabled: false
+        jdbcOverwrite:
+          enable: true
+          jdbcSecretName: sonarqube-db-credentials
+          jdbcSecretPasswordKey: SONAR_JDBC_PASSWORD
         persistence:
           enabled: true
           size: 10Gi
@@ -256,11 +260,6 @@ spec:
             secretKeyRef:
               name: sonarqube-db-credentials
               key: SONAR_JDBC_USERNAME
-        - name: SONAR_JDBC_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: sonarqube-db-credentials
-              key: SONAR_JDBC_PASSWORD
   destination:
     server: https://kubernetes.default.svc
     namespace: sonarqube
