@@ -30,7 +30,7 @@ permissions:
 
 env:
   AWS_REGION: us-east-1
-  AWS_ACCOUNT_ID: "394525343105"
+  AWS_ACCOUNT_ID: "821135789693"
 
 jobs:
   detect-changes:

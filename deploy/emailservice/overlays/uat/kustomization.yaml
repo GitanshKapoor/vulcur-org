@@ -6,7 +6,7 @@ resources:
   - configmap.yaml
 images:
   - name: emailservice
-    newName: 394525343105.dkr.ecr.us-east-1.amazonaws.com/vulcur/uat/emailservice
+    newName: 821135789693.dkr.ecr.us-east-1.amazonaws.com/vulcur/uat/emailservice
     newTag: latest
 patches:
   - path: deployment-patch.yaml
