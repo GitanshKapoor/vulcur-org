@@ -101,15 +101,15 @@ resource "aws_security_group_rule" "prod_to_runner_eks_api" {
   description       = "Allow Prod VPC (Argo CD) to reach Runner EKS API over Transit Gateway"
 }
 
-# Allow Runner VPC (10.30.0.0/16) to reach SonarQube in Prod EKS over Transit Gateway
+# Allow Runner VPC (10.30.0.0/16) to reach internal IDP Gateway / Envoy targets in Prod EKS over Transit Gateway
 resource "aws_security_group_rule" "runner_to_prod_sonarqube" {
   type              = "ingress"
-  from_port         = 9000
-  to_port           = 9000
+  from_port         = 10000
+  to_port           = 10500
   protocol          = "tcp"
   cidr_blocks       = [var.runner_vpc_cidr]
   security_group_id = var.prod_cluster_security_group_id
-  description       = "Allow Runner VPC to reach SonarQube internal NLB targets over Transit Gateway"
+  description       = "Allow Runner VPC to reach internal Envoy Gateway NLB targets over Transit Gateway"
 }
 
 resource "aws_eks_node_group" "runners" {
