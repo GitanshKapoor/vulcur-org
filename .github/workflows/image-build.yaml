@@ -1,11 +1,6 @@
 name: CI/CD — Build, Scan, Sign & Push to ECR
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "src/**"
-      - ".github/workflows/image-build.yaml"
   pull_request:
     branches: [main]
     paths:
@@ -218,17 +213,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: SAST Scan (Semgrep)
-        run: |
-          docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep \
-            semgrep scan --config p/default --sarif --output /src/semgrep.sarif /src/src
-
-      - name: Upload SAST SARIF
-        if: always() && hashFiles('semgrep.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v4
+      - name: SAST Scan (SonarQube)
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sast-prod-utils.gikops.site
         with:
-          sarif_file: semgrep.sarif
-          category: sast-semgrep
+          args: >
+            -Dsonar.projectKey=vulcur-org
+            -Dsonar.sources=src
+            -Dsonar.exclusions=**/node_modules/**,**/bin/**,**/obj/**
 
       - name: Comment on PR on SAST failure
         if: failure() && github.event_name == 'pull_request'
@@ -240,7 +234,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: `❌ **SAST Scan (Semgrep) failed** ([View Run](${runUrl})). Check the **Security → Code scanning** tab or workflow logs for findings.`
+              body: `❌ **SAST Scan (SonarQube) failed** ([View Run](${runUrl})). Check [SonarQube](https://sast-prod-utils.gikops.site) or workflow logs for findings.`
             });
 
   trivy-dockerfile:
