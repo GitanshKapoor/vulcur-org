@@ -88,19 +88,19 @@ vulcur-org/
 ├── infrastructure/
 │   ├── README.md                     # Layered Terraform guide
 │   └── terraform/
-│       ├── vulcur-app/               # Core AWS infra (modules + dev/uat/prod stacks)
+│       ├── vulcur-app/               # Core AWS infra (modules + prod stack)
 │       │   ├── modules/              # networking (4-tier subnets), iam (OIDC + Pod Identity), ecr, db, compute (dual tainted NGs)
-│       │   └── environments/         # Isolated S3 state per layer across dev, uat, prod
+│       │   └── environments/prod/    # Isolated S3 state per layer (prod)
 │       └── idp/                      # Platform operators + shared IDP RDS (idp_db.tf) + gp3 StorageClass
-├── platform/                         # Cluster-wide GitOps CRs per env (dev, uat, prod)
-│   ├── argocd/                       # App of Apps: <env>/root-app.yaml + <env>/apps/*.yaml
+├── platform/                         # Cluster-wide GitOps CRs (prod)
+│   ├── argocd/prod/                  # App of Apps: root-app.yaml + apps/*.yaml
 │   ├── cert-manager/                 # Let's Encrypt ClusterIssuers (Cloudflare DNS-01) + ExternalSecret
 │   ├── eso/                          # ClusterSecretStore (AWS Secrets Manager via Pod Identity)
 │   ├── gateway/                      # Split Gateways: vulcur-app (public NLB) & idp (VPN-locked NLB)
 │   ├── policies/                     # Native ValidatingAdmissionPolicy enforcing pod CPU/memory requests & limits
 │   ├── sonarqube/                    # ExternalSecret (vulcur/prod/idp-db), LimitRange & ResourceQuota
 │   └── velero/                       # Cluster-level & service-level backup schedules
-├── deploy/                           # Per-service Kustomize manifests (<service>/base + overlays/{dev,uat,prod})
+├── deploy/                           # Per-service Kustomize manifests (<service>/base + overlays/prod)
 ├── docs/                             # Runbook, development guide & microservice onboarding
 └── AGENTS.md                         # Guided setup instructions for AI coding agents
 ```
