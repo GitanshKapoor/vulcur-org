@@ -37,4 +37,9 @@ module "compute" {
   node_desired_size             = var.node_desired_size
   node_min_size                 = var.node_min_size
   node_max_size                 = var.node_max_size
+  enable_idp_node_group         = var.enable_idp_node_group
+  idp_node_instance_types       = var.idp_node_instance_types
+  idp_node_desired_size         = var.idp_node_desired_size
+  idp_node_min_size             = var.idp_node_min_size
+  idp_node_max_size             = var.idp_node_max_size
 }

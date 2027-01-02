@@ -49,8 +49,50 @@ resource "aws_eks_node_group" "default" {
     max_unavailable = 1
   }
 
+  labels = {
+    workload = "app"
+  }
+
   tags = {
     Name = "${local.cluster_name}-ng"
+  }
+}
+
+# Dedicated Tainted Node Group for IDP tools (blocks prod app pods from scheduling here)
+resource "aws_eks_node_group" "idp" {
+  count = var.enable_idp_node_group ? 1 : 0
+
+  cluster_name    = aws_eks_cluster.this.name
+  node_group_name = "${local.cluster_name}-idp-ng"
+  node_role_arn   = var.eks_node_role_arn
+  subnet_ids      = var.private_subnet_ids
+
+  ami_type       = var.node_ami_type
+  instance_types = var.idp_node_instance_types
+  capacity_type  = var.node_capacity_type
+
+  scaling_config {
+    desired_size = var.idp_node_desired_size
+    min_size     = var.idp_node_min_size
+    max_size     = var.idp_node_max_size
+  }
+
+  update_config {
+    max_unavailable = 1
+  }
+
+  labels = {
+    workload = "idp"
+  }
+
+  taint {
+    key    = "workload"
+    value  = "idp"
+    effect = "NO_SCHEDULE"
+  }
+
+  tags = {
+    Name = "${local.cluster_name}-idp-ng"
   }
 }
 

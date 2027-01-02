@@ -64,3 +64,28 @@ variable "node_max_size" {
   type    = number
   default = 4
 }
+
+variable "enable_idp_node_group" {
+  type    = bool
+  default = true
+}
+
+variable "idp_node_instance_types" {
+  type    = list(string)
+  default = ["t3.medium"]
+}
+
+variable "idp_node_desired_size" {
+  type    = number
+  default = 2
+}
+
+variable "idp_node_min_size" {
+  type    = number
+  default = 1
+}
+
+variable "idp_node_max_size" {
+  type    = number
+  default = 4
+}

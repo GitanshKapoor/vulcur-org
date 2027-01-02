@@ -108,3 +108,30 @@ variable "node_max_size" {
   type    = number
   default = 4
 }
+
+variable "enable_idp_node_group" {
+  description = "Create a dedicated tainted node group (workload=idp:NoSchedule) for IDP tools"
+  type        = bool
+  default     = true
+}
+
+variable "idp_node_instance_types" {
+  description = "EC2 instance types for the tainted IDP node group"
+  type        = list(string)
+  default     = ["t3.medium"]
+}
+
+variable "idp_node_desired_size" {
+  type    = number
+  default = 2
+}
+
+variable "idp_node_min_size" {
+  type    = number
+  default = 1
+}
+
+variable "idp_node_max_size" {
+  type    = number
+  default = 4
+}
