@@ -81,3 +81,10 @@ variable "node_max_size" {
   type    = number
   default = 4
 }
+
+variable "github_runner_token" {
+  description = "Optional GitHub PAT to populate vulcur/prod/github-runner in Secrets Manager (set via TF_VAR_github_runner_token)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}

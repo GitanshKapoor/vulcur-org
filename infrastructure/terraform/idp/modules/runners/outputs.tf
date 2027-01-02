@@ -21,3 +21,7 @@ output "runner_cluster_endpoint" {
 output "runner_cluster_ca" {
   value = aws_eks_cluster.runners.certificate_authority[0].data
 }
+
+output "github_runner_secret_name" {
+  value = aws_secretsmanager_secret.github_runner.name
+}

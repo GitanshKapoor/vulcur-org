@@ -30,4 +30,5 @@ module "runners" {
   prod_nat_gateway_ids           = data.terraform_remote_state.networking.outputs.nat_gateway_ids
   prod_cluster_security_group_id = data.terraform_remote_state.compute.outputs.cluster_security_group_id
   public_access_cidrs            = var.public_access_cidrs
+  github_runner_token            = var.github_runner_token
 }

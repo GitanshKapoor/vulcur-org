@@ -28,3 +28,10 @@ variable "public_access_cidrs" {
   type    = list(string)
   default = ["106.219.167.102/32"]
 }
+
+variable "github_runner_token" {
+  description = "Optional GitHub PAT for vulcur/prod/github-runner (pass via TF_VAR_github_runner_token)"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
