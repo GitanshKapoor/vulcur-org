@@ -229,11 +229,10 @@ jobs:
       - name: Configure SonarQube Internal TLS Truststore
         run: |
           HOST=$(echo "${{ secrets.SONAR_HOST_URL }}" | sed -E 's|https?://([^/:]+).*|\1|')
-          openssl s_client -showcerts -connect "${HOST}:443" </dev/null 2>/dev/null \
+          openssl s_client -servername "${HOST}" -showcerts -connect "${HOST}:443" </dev/null 2>/dev/null \
             | sed -n '/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p' > /tmp/sast-chain.pem
           openssl pkcs12 -export -nokeys -in /tmp/sast-chain.pem \
             -out /tmp/sonar-truststore.p12 -passout pass:changeit
-          echo "SONAR_SCANNER_OPTS=-Djavax.net.ssl.trustStore=/tmp/sonar-truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit -Djavax.net.ssl.trustStoreType=PKCS12" >> "$GITHUB_ENV"
 
       - name: SAST Scan (SonarQube)
         id: sonar
@@ -246,6 +245,8 @@ jobs:
             -Dsonar.projectKey=vulcur-org
             -Dsonar.sources=src
             -Dsonar.exclusions=**/node_modules/**,**/bin/**,**/obj/**
+            -Dsonar.scanner.truststorePath=/tmp/sonar-truststore.p12
+            -Dsonar.scanner.truststorePassword=changeit
 
       - name: Comment on PR with SAST result
         if: always() && steps.sonar.outcome != 'skipped' && github.event_name == 'pull_request'
