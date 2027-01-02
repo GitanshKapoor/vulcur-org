@@ -145,9 +145,14 @@ kubectl get externalsecret -A
 kubectl get certificate -A
 ```
 
-Get the two Gateway NLB endpoints for your Cloudflare DNS records (`vulcur-gateway` for the storefront, `vulcur-idp-gateway` for Argo CD, Rollouts, and SonarQube — both **DNS only** CNAMEs) and the initial Argo CD `admin` password:
+Get the two Gateway NLB endpoints for your Cloudflare DNS records (`vulcur-gateway` for the storefront, `vulcur-idp-gateway` for Argo CD, Rollouts, and SonarQube — both **DNS only** CNAMEs) and the IDP UI credentials:
 
 ```sh
 kubectl get gateway -n gateway-system
+
+# Argo CD (user: admin)
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d && echo
+
+# SonarQube default initial login: admin / admin (change on first login)
+# Argo Rollouts Dashboard: no separate login (protected by Gateway SecurityPolicy VPN IP)
 ```
