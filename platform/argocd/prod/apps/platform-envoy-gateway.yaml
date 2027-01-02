@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-envoy-gateway-prod
+  namespace: argocd
+  labels:
+    tier: idp
+    env: prod
+spec:
+  project: platform
+  source:
+    repoURL: docker.io/envoyproxy
+    chart: gateway-helm
+    targetRevision: v1.3.0
+    helm:
+      releaseName: envoy-gateway
+      valuesObject:
+        deployment:
+          envoyGateway:
+            nodeSelector:
+              workload: idp
+            tolerations:
+              - key: workload
+                operator: Equal
+                value: idp
+                effect: NoSchedule
+        certgen:
+          nodeSelector:
+            workload: idp
+          tolerations:
+            - key: workload
+              operator: Equal
+              value: idp
+              effect: NoSchedule
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: envoy-gateway-system
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
