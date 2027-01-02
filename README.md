@@ -36,7 +36,10 @@ flowchart TB
 
         subgraph IDP_NG["IDP Nodes (workload=idp:NoSchedule)"]
             IDP["Argo CD · Rollouts · SonarQube · NFD"]
-            ESO["ESO · cert-manager · Velero · Envoy"]
+            ESO["ESO"]
+            CM["cert-manager"]
+            VEL["Velero"]
+            ENVOY["Envoy Gateway"]
         end
 
         VAP["ValidatingAdmissionPolicy (Resource Limits)"]
@@ -49,8 +52,8 @@ flowchart TB
     SVC -->|"TLS :5432"| DB[("Amazon Aurora<br/>(Isolated App DB Subnet)")]
     IDP -->|"TLS :5432"| IDP_DB[("Shared IDP RDS<br/>(Isolated IDP DB Subnet)")]
     ESO -->|"Pod Identity"| SM["AWS Secrets Manager"]
-    CM["cert-manager"] -->|"DNS-01"| CF
-    VEL["Velero"] -->|"Pod Identity"| S3["S3 Backups + EBS Snapshots"]
+    CM -->|"DNS-01"| CF
+    VEL -->|"Pod Identity"| S3["S3 Backups + EBS Snapshots"]
 ```
 
 ---
