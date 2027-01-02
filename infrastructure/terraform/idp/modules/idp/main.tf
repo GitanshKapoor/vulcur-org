@@ -15,6 +15,24 @@ data "aws_iam_policy_document" "pod_identity_assume" {
   }
 }
 
+locals {
+  idp_node_selector = {
+    workload = "idp"
+  }
+  idp_tolerations = [
+    {
+      key      = "workload"
+      operator = "Equal"
+      value    = "idp"
+      effect   = "NoSchedule"
+    }
+  ]
+  idp_placement = {
+    nodeSelector = local.idp_node_selector
+    tolerations  = local.idp_tolerations
+  }
+}
+
 # 1. Argo CD (GitOps CD — TLS terminated at Envoy Gateway)
 resource "helm_release" "argocd" {
   name             = "argocd"
@@ -23,6 +41,10 @@ resource "helm_release" "argocd" {
   version          = var.argocd_chart_version
   namespace        = "argocd"
   create_namespace = true
+
+  values = [yamlencode({
+    global = local.idp_placement
+  })]
 
   set {
     name  = "configs.params.server\\.insecure"
@@ -39,6 +61,11 @@ resource "helm_release" "argo_rollouts" {
   namespace        = "argo-rollouts"
   create_namespace = true
 
+  values = [yamlencode({
+    controller = local.idp_placement
+    dashboard  = local.idp_placement
+  })]
+
   set {
     name  = "dashboard.enabled"
     value = "true"
@@ -53,6 +80,13 @@ resource "helm_release" "external_secrets" {
   version          = var.eso_chart_version
   namespace        = "external-secrets"
   create_namespace = true
+
+  values = [yamlencode({
+    nodeSelector   = local.idp_node_selector
+    tolerations    = local.idp_tolerations
+    webhook        = local.idp_placement
+    certController = local.idp_placement
+  })]
 
   set {
     name  = "serviceAccount.name"
@@ -109,6 +143,13 @@ resource "helm_release" "cert_manager" {
   version          = var.cert_manager_chart_version
   namespace        = "cert-manager"
   create_namespace = true
+
+  values = [yamlencode({
+    nodeSelector = local.idp_node_selector
+    tolerations  = local.idp_tolerations
+    webhook      = local.idp_placement
+    cainjector   = local.idp_placement
+  })]
 
   set {
     name  = "crds.enabled"
@@ -183,6 +224,8 @@ resource "helm_release" "velero" {
   version          = var.velero_chart_version
   namespace        = "velero"
   create_namespace = true
+
+  values = [yamlencode(local.idp_placement)]
 
   set {
     name  = "upgradeCRDs"
@@ -260,6 +303,12 @@ resource "helm_release" "envoy_gateway" {
   version          = var.envoy_gateway_chart_version
   namespace        = "envoy-gateway-system"
   create_namespace = true
+
+  values = [yamlencode({
+    deployment = {
+      envoyGateway = local.idp_placement
+    }
+  })]
 }
 
 # 7. Metrics Server (enables CPU/memory metrics for HPA & kubectl top)
@@ -269,6 +318,8 @@ resource "helm_release" "metrics_server" {
   chart      = "metrics-server"
   version    = var.metrics_server_chart_version
   namespace  = "kube-system"
+
+  values = [yamlencode(local.idp_placement)]
 }
 
 # 8. Default gp3 StorageClass (EBS CSI Driver)
