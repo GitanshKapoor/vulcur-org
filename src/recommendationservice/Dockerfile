@@ -33,6 +33,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 RUN apk update \
+    && apk upgrade --no-cache \
     && apk add --no-cache libstdc++ \
     && rm -rf /var/cache/apk/*
 
@@ -41,6 +42,7 @@ WORKDIR /recommendationservice
 
 # Grab packages from builder
 COPY --from=builder /usr/local/lib/python3.15/ /usr/local/lib/python3.15/
+RUN pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
 
 # Add the application
 COPY . .

@@ -33,12 +33,14 @@ ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 RUN apk update \
+    && apk upgrade --no-cache \
     && apk add --no-cache libstdc++ \
     && rm -rf /var/cache/apk/*
 
 WORKDIR /loadgen
 
 COPY --from=builder /install /usr/local
+RUN pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
 
 # Add application code.
 COPY locustfile.py .
