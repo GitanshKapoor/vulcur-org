@@ -7,7 +7,7 @@ resources:
 images:
   - name: shippingservice
     newName: 821135789693.dkr.ecr.us-east-1.amazonaws.com/vulcur/prod/shippingservice
-    newTag: latest
+    newTag: v1.0.5
 patches:
   - path: deployment-patch.yaml
   - path: resourcequota-patch.yaml
