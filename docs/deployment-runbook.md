@@ -36,12 +36,17 @@ export TF_VAR_state_bucket="${TF_STATE_BUCKET}"
 
 ---
 
-## Step 1: Create the S3 State Bucket
+## Step 1: Create the S3 State Buckets
 
 ```sh
 aws s3 mb "s3://${TF_STATE_BUCKET}" --region "${AWS_REGION}"
 aws s3api put-bucket-versioning \
   --bucket "${TF_STATE_BUCKET}" \
+  --versioning-configuration Status=Enabled
+
+aws s3 mb "s3://vulcur-idp-${ENV}-tfstate" --region "${AWS_REGION}"
+aws s3api put-bucket-versioning \
+  --bucket "vulcur-idp-${ENV}-tfstate" \
   --versioning-configuration Status=Enabled
 ```
 
@@ -128,12 +133,14 @@ docker push "${ECR_REG}/vulcur/${ENV}/cartservice:latest"
 
 ---
 
-## Step 6: Deploy with Argo CD
+## Step 6: Deploy with Argo CD (App of Apps)
 
 ```sh
 kubectl apply -f "platform/argocd/${ENV}/root-app.yaml"
 kubectl get applications -n argocd
 kubectl get pods -A | grep "vulcur-${ENV}-"
+kubectl get pods -n sonarqube
+kubectl get validatingadmissionpolicy
 kubectl get externalsecret -A
 kubectl get certificate -A
 ```
