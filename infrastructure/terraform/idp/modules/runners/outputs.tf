@@ -25,3 +25,7 @@ output "runner_cluster_ca" {
 output "github_runner_secret_name" {
   value = aws_secretsmanager_secret.github_runner.name
 }
+
+output "internal_sonarqube_url" {
+  value = "https://${aws_route53_record.sast_internal.fqdn}"
+}

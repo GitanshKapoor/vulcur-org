@@ -17,3 +17,7 @@ output "runner_cluster_name" {
 output "runner_cluster_endpoint" {
   value = module.runners.runner_cluster_endpoint
 }
+
+output "internal_sonarqube_url" {
+  value = module.runners.internal_sonarqube_url
+}

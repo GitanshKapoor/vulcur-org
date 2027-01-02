@@ -12,8 +12,8 @@ Vulcur Org is a 11-service polyglot gRPC e-commerce platform running on AWS EKS 
 - `protos/` — Shared gRPC Protocol Buffer definitions
 - `db/aurora-init.sql` — Aurora PostgreSQL schema and idempotent product catalog seed
 - `infrastructure/terraform/vulcur-app/` — Core AWS infrastructure (`modules/{networking,iam,ecr,db,compute}` and `environments/{dev,uat,prod}/`)
-- `infrastructure/terraform/idp/` — EKS platform operators (`modules/idp` and `environments/{dev,uat,prod}/`: Argo CD, Argo Rollouts, External Secrets Operator, cert-manager, Velero, Envoy Gateway, metrics-server)
-- `platform/` — GitOps manifests per environment (`argocd`, `cert-manager`, `eso`, `gateway`, `velero`)
+- `infrastructure/terraform/idp/` — EKS platform operators (`modules/idp` + `environments/prod/`) and dedicated CI Runners stack (`modules/runners` + `environments/prod-runners/`: Runners VPC `10.30.0.0/16`, AWS Transit Gateway + Flow Logs, `vulcur-prod-runners-01` EKS cluster, Route 53 Private Hosted Zone `vulcur.internal`, and `vulcur/prod/github-runner` secret)
+- `platform/` — GitOps manifests (`argocd`, `cert-manager`, `eso`, `gateway`, `policies`, `runners`, `sonarqube`, `velero`)
 - `deploy/` — Per-service Kustomize manifests (`<service>/base` + `overlays/{dev,uat,prod}`)
 - `docs/deployment-runbook.md` — Primary step-by-step deployment guide
 
@@ -36,6 +36,8 @@ When a user asks you to deploy or set up Vulcur Org from scratch, follow `docs/d
 6. **Build & push all 11 container images to ECR** (`--platform linux/amd64`). Note that `cartservice` builds from `src/cartservice/src`.
 7. **Bootstrap GitOps & verify:**
    Apply `platform/argocd/${ENV}/root-app.yaml`, verify Argo CD applications, `vulcur-${ENV}-*` pods, `ExternalSecret`s, `Certificate`s, and the `Gateway` NLB endpoint (`kubectl get gateway -n gateway-system`) for Cloudflare **DNS only** CNAME records.
+8. **Deploy CI Runners VPC, Transit Gateway & Multi-Cluster ARC (`prod-runners`):**
+   Copy `infrastructure/terraform/idp/environments/prod-runners/terraform.tfvars.example` to `terraform.tfvars` (with `github_runner_token`), run `terraform init` and `terraform apply`, register `vulcur-prod-runners-01` with Prod's Argo CD (`argocd cluster add`), and set GitHub Actions secrets `SONAR_TOKEN` and `SONAR_HOST_URL` (`https://sast.vulcur.internal`).
 
 ## Conventions & Guardrails
 

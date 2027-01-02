@@ -156,3 +156,31 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.pas
 # SonarQube default initial login: admin / admin (change on first login)
 # Argo Rollouts Dashboard: no separate login (protected by Gateway SecurityPolicy VPN IP)
 ```
+
+---
+
+## Step 7: Deploy CI Runners VPC, Transit Gateway & Multi-Cluster ARC
+
+1. Configure `terraform.tfvars` in `infrastructure/terraform/idp/environments/prod-runners/` (from `terraform.tfvars.example`) with your VPN CIDR and `github_runner_token` (stored in AWS Secrets Manager as `vulcur/prod/github-runner` and synced via ESO + EKS Pod Identity), then apply:
+
+```sh
+cd infrastructure/terraform/idp/environments/prod-runners
+cp terraform.tfvars.example terraform.tfvars
+terraform init
+terraform apply
+```
+
+2. Register `vulcur-prod-runners-01` with Prod's Argo CD so `runners-eso-prod`, `runners-eso-config-prod`, `runners-arc-controller-prod`, and `runners-arc-scale-set-prod` deploy over the Transit Gateway:
+
+```sh
+aws eks update-kubeconfig --region "${AWS_REGION}" --name vulcur-prod-runners-01 --alias vulcur-prod-runners-01
+argocd login argocd-prod-utils.gikops.site --username admin --password "<ARGOCD_PASSWORD>"
+argocd cluster add vulcur-prod-runners-01 --name vulcur-prod-runners-01 --yes
+```
+
+3. Set the GitHub Actions Secrets (`SONAR_TOKEN` from SonarQube and `SONAR_HOST_URL=https://sast.vulcur.internal`, resolved via the `vulcur.internal` Route 53 Private Hosted Zone over Transit Gateway):
+
+```sh
+gh secret set SONAR_TOKEN --repo GitanshKapoor/vulcur-org
+gh secret set SONAR_HOST_URL --repo GitanshKapoor/vulcur-org --body "https://sast.vulcur.internal"
+```

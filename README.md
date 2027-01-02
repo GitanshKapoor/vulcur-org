@@ -24,12 +24,20 @@
 flowchart TB
     User(["User / Traffic"]) -->|HTTPS| CF["Cloudflare DNS"]
     Admin(["Admin / VPN Only"]) -->|HTTPS| CF
-    CI(["GitHub Actions (OIDC)"]) -->|"Test · SAST · Trivy · Cosign"| ECR["Amazon ECR"]
+    CI(["GitHub Actions (OIDC)"]) -->|"Test · Trivy · Cosign"| ECR["Amazon ECR"]
 
     CF --> NLB_APP["App NLB + Envoy Gateway"]
     CF --> NLB_IDP["IDP NLB + Envoy Gateway"]
 
-    subgraph EKS["AWS EKS 1.31 (Private App Subnets)"]
+    subgraph RUNNERS_VPC["Runners VPC (10.30.0.0/16)"]
+        subgraph RUNNERS_EKS["Runner EKS 1.31 (vulcur-prod-runners-01)"]
+            ARC["GitHub ARC (vulcur-runners)<br/>+ ESO (Pod Identity)"]
+        end
+    end
+
+    TGW["AWS Transit Gateway<br/>+ CloudWatch Flow Logs"]
+
+    subgraph EKS["Prod EKS 1.31 (10.20.0.0/16 Private App Subnets)"]
         subgraph APP_NG["App Nodes (workload=app:NoSchedule)"]
             FE["frontend (Go :8080)"] -->|gRPC| SVC["11 Microservices"]
         end
@@ -42,17 +50,23 @@ flowchart TB
             ENVOY["Envoy Gateway"]
         end
 
+        NLB_INT["Internal TLS Gateway<br/>(sast.vulcur.internal)"]
         VAP["ValidatingAdmissionPolicy (Resource Limits)"]
     end
 
     NLB_APP -->|"/"| FE
     NLB_IDP -.->|"VPN IP Only"| IDP
+    ARC -->|"HTTPS via Route 53 PHZ"| TGW
+    TGW -->|"Private :443"| NLB_INT
+    NLB_INT --> IDP
+    IDP -.->|"Argo CD Multi-Cluster"| TGW
     ECR -.->|"Pull"| APP_NG
 
     SVC -->|"TLS :5432"| DB[("Amazon Aurora<br/>(Isolated App DB Subnet)")]
     IDP -->|"TLS :5432"| IDP_DB[("Shared IDP RDS<br/>(Isolated IDP DB Subnet)")]
     ESO -->|"Pod Identity"| SM["AWS Secrets Manager"]
-    CM -->|"DNS-01"| CF
+    ARC -->|"Pod Identity"| SM
+    CM -->|"DNS-01 / Internal CA"| CF
     VEL -->|"Pod Identity"| S3["S3 Backups + EBS Snapshots"]
 ```
 
@@ -83,7 +97,7 @@ All 11 services communicate internally over gRPC (schemas in [`./protos`](./prot
 ```text
 vulcur-org/
 ├── .github/workflows/
-│   └── image-build.yaml              # OIDC CI: SemVer tag gate, unit tests, Semgrep SAST, Trivy, Cosign, ECR push
+│   └── image-build.yaml              # OIDC CI: SemVer tag gate, unit tests, SonarQube SAST (ARC), Trivy, Cosign, ECR push
 ├── src/                              # 11 polyglot microservices & Dockerfiles
 ├── protos/                           # Shared gRPC Protocol Buffer definitions
 ├── db/
@@ -94,13 +108,14 @@ vulcur-org/
 │       ├── vulcur-app/               # Core AWS infra (modules + prod stack)
 │       │   ├── modules/              # networking (4-tier subnets), iam (OIDC + Pod Identity), ecr, db, compute (dual tainted NGs)
 │       │   └── environments/prod/    # Isolated S3 state per layer (prod)
-│       └── idp/                      # Platform operators + shared IDP RDS (idp_db.tf) + gp3 StorageClass
+│       └── idp/                      # Platform operators, shared IDP RDS, gp3 StorageClass & prod-runners (VPC, TGW, Runner EKS, Route 53 PHZ)
 ├── platform/                         # Cluster-wide GitOps CRs (prod)
-│   ├── argocd/prod/                  # App of Apps: root-app.yaml + apps/*.yaml
+│   ├── argocd/prod/                  # App of Apps: root-app.yaml + apps/*.yaml (including multi-cluster runners)
 │   ├── cert-manager/                 # Let's Encrypt ClusterIssuers (Cloudflare DNS-01) + ExternalSecret
 │   ├── eso/                          # ClusterSecretStore (AWS Secrets Manager via Pod Identity)
-│   ├── gateway/                      # Split Gateways: vulcur-app (public NLB) & idp (VPN-locked NLB)
+│   ├── gateway/                      # Split Gateways: vulcur-app (public NLB), idp (VPN-locked NLB), and internal TLS (sast.vulcur.internal)
 │   ├── policies/                     # Native ValidatingAdmissionPolicy enforcing pod CPU/memory requests & limits
+│   ├── runners/                      # ESO ClusterSecretStore + ExternalSecret (vulcur/prod/github-runner) on Runner EKS
 │   ├── sonarqube/                    # ExternalSecret (vulcur/prod/idp-db), LimitRange & ResourceQuota
 │   └── velero/                       # Cluster-level & service-level backup schedules
 ├── deploy/                           # Per-service Kustomize manifests (<service>/base + overlays/prod)
