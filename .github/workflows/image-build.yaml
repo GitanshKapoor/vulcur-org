@@ -226,13 +226,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Java for SonarQube Truststore
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
       - name: Configure SonarQube Internal TLS Truststore
         run: |
           HOST=$(echo "${{ secrets.SONAR_HOST_URL }}" | sed -E 's|https?://([^/:]+).*|\1|')
           openssl s_client -servername "${HOST}" -showcerts -connect "${HOST}:443" </dev/null 2>/dev/null \
-            | sed -n '/-----BEGIN CERTIFICATE-----/,/-----END CERTIFICATE-----/p' > /tmp/sast-chain.pem
-          openssl pkcs12 -export -nokeys -in /tmp/sast-chain.pem \
-            -out /tmp/sonar-truststore.p12 -passout pass:changeit
+            | awk '/BEGIN CERTIFICATE/,/END CERTIFICATE/{ if(/BEGIN CERTIFICATE/){a++}; out="/tmp/sast-cert-"a".pem"; print >out}'
+          for f in /tmp/sast-cert-*.pem; do
+            keytool -importcert -noprompt -trustcacerts -alias "$(basename "$f")" \
+              -file "$f" -keystore /tmp/sonar-truststore.p12 -storetype PKCS12 -storepass changeit
+          done
 
       - name: SAST Scan (SonarQube)
         id: sonar
