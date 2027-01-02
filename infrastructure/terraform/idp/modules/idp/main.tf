@@ -167,7 +167,8 @@ resource "helm_release" "cert_manager" {
   }
 
   depends_on = [
-    aws_eks_pod_identity_association.cert_manager
+    aws_eks_pod_identity_association.cert_manager,
+    helm_release.envoy_gateway
   ]
 }
 
@@ -294,7 +295,26 @@ resource "helm_release" "velero" {
   depends_on = [aws_eks_pod_identity_association.velero]
 }
 
-# 6. Metrics Server (enables CPU/memory metrics for HPA & kubectl top)
+# 6. Envoy Gateway (Gateway API controller + CRDs — config managed via Argo CD)
+resource "helm_release" "envoy_gateway" {
+  name             = "envoy-gateway"
+  repository       = "oci://docker.io/envoyproxy"
+  chart            = "gateway-helm"
+  version          = var.envoy_gateway_chart_version
+  namespace        = "envoy-gateway-system"
+  create_namespace = true
+
+  values = [yamlencode({
+    deployment = {
+      envoyGateway = local.idp_placement
+    }
+    certgen = {
+      job = local.idp_placement
+    }
+  })]
+}
+
+# 7. Metrics Server (enables CPU/memory metrics for HPA & kubectl top)
 resource "helm_release" "metrics_server" {
   name       = "metrics-server"
   repository = "https://kubernetes-sigs.github.io/metrics-server/"
@@ -305,7 +325,7 @@ resource "helm_release" "metrics_server" {
   values = [yamlencode(local.idp_placement)]
 }
 
-# 7. Default gp3 StorageClass (EBS CSI Driver)
+# 8. Default gp3 StorageClass (EBS CSI Driver)
 resource "kubernetes_storage_class_v1" "gp3" {
   metadata {
     name = "gp3"

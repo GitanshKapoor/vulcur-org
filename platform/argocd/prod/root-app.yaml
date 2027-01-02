@@ -9,7 +9,6 @@ spec:
   - https://github.com/GitanshKapoor/vulcur-org.git
   - https://SonarSource.github.io/helm-chart-sonarqube
   - https://kubernetes-sigs.github.io/node-feature-discovery/charts
-  - docker.io/envoyproxy
   destinations:
   - namespace: argocd
     server: https://kubernetes.default.svc
@@ -29,8 +28,6 @@ spec:
     server: https://kubernetes.default.svc
   - namespace: node-feature-discovery
     server: https://kubernetes.default.svc
-  - namespace: envoy-gateway-system
-    server: https://kubernetes.default.svc
   clusterResourceWhitelist:
   - group: '*'
     kind: '*'
@@ -46,7 +43,6 @@ spec:
   - https://github.com/GitanshKapoor/vulcur-org.git
   - https://SonarSource.github.io/helm-chart-sonarqube
   - https://kubernetes-sigs.github.io/node-feature-discovery/charts
-  - docker.io/envoyproxy
   destinations:
   - namespace: vulcur-prod-*
     server: https://kubernetes.default.svc

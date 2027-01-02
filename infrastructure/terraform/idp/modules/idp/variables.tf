@@ -65,6 +65,11 @@ variable "velero_chart_version" {
   default = "8.1.0"
 }
 
+variable "envoy_gateway_chart_version" {
+  type    = string
+  default = "v1.3.0"
+}
+
 variable "metrics_server_chart_version" {
   type    = string
   default = "3.12.2"
