@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-eso-prod
+  namespace: argocd
+  labels:
+    tier: idp
+    env: prod
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+    targetRevision: main
+    path: platform/eso/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: external-secrets
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true

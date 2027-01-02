@@ -35,7 +35,7 @@ When a user asks you to deploy or set up Vulcur Org from scratch, follow `docs/d
    Run `db/aurora-init.sql` against the Aurora endpoint using credentials from AWS Secrets Manager (`vulcur/${ENV}/aurora-primary`).
 6. **Build & push all 11 container images to ECR** (`--platform linux/amd64`). Note that `cartservice` builds from `src/cartservice/src`.
 7. **Bootstrap GitOps & verify:**
-   Apply `platform/argocd/${ENV}/applications.yaml`, verify Argo CD applications, `vulcur-${ENV}-*` pods, `ExternalSecret`s, `Certificate`s, and the `Gateway` NLB endpoint (`kubectl get gateway -n gateway-system`) for Cloudflare **DNS only** CNAME records.
+   Apply `platform/argocd/${ENV}/root-app.yaml`, verify Argo CD applications, `vulcur-${ENV}-*` pods, `ExternalSecret`s, `Certificate`s, and the `Gateway` NLB endpoint (`kubectl get gateway -n gateway-system`) for Cloudflare **DNS only** CNAME records.
 
 ## Conventions & Guardrails
 

@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-policies-prod
+  namespace: argocd
+  labels:
+    tier: security
+    env: prod
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+    targetRevision: main
+    path: platform/policies/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - ServerSideApply=true

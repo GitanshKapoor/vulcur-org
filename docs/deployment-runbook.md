@@ -131,7 +131,7 @@ docker push "${ECR_REG}/vulcur/${ENV}/cartservice:latest"
 ## Step 6: Deploy with Argo CD
 
 ```sh
-kubectl apply -f "platform/argocd/${ENV}/applications.yaml"
+kubectl apply -f "platform/argocd/${ENV}/root-app.yaml"
 kubectl get applications -n argocd
 kubectl get pods -A | grep "vulcur-${ENV}-"
 kubectl get externalsecret -A

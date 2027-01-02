@@ -1,0 +1,74 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-nfd-prod
+  namespace: argocd
+  labels:
+    tier: idp
+    env: prod
+spec:
+  project: platform
+  source:
+    repoURL: https://kubernetes-sigs.github.io/node-feature-discovery/charts
+    chart: node-feature-discovery
+    targetRevision: 0.17.1
+    helm:
+      releaseName: node-feature-discovery
+      valuesObject:
+        master:
+          nodeSelector:
+            workload: idp
+          tolerations:
+          - key: workload
+            operator: Equal
+            value: idp
+            effect: NoSchedule
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+        worker:
+          tolerations:
+          - key: workload
+            operator: Equal
+            value: idp
+            effect: NoSchedule
+          - key: workload
+            operator: Equal
+            value: app
+            effect: NoSchedule
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+        gc:
+          nodeSelector:
+            workload: idp
+          tolerations:
+          - key: workload
+            operator: Equal
+            value: idp
+            effect: NoSchedule
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: node-feature-discovery
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true

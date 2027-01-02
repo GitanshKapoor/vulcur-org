@@ -1,0 +1,76 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Cluster-wide platform resources (prod)
+  sourceRepos:
+  - https://github.com/GitanshKapoor/vulcur-org.git
+  - https://SonarSource.github.io/helm-chart-sonarqube
+  - https://kubernetes-sigs.github.io/node-feature-discovery/charts
+  destinations:
+  - namespace: argocd
+    server: https://kubernetes.default.svc
+  - namespace: argo-rollouts
+    server: https://kubernetes.default.svc
+  - namespace: gateway-system
+    server: https://kubernetes.default.svc
+  - namespace: cert-manager
+    server: https://kubernetes.default.svc
+  - namespace: external-secrets
+    server: https://kubernetes.default.svc
+  - namespace: velero
+    server: https://kubernetes.default.svc
+  - namespace: sonarqube
+    server: https://kubernetes.default.svc
+  - namespace: default
+    server: https://kubernetes.default.svc
+  - namespace: node-feature-discovery
+    server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+  - group: '*'
+    kind: '*'
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: vulcur-app
+  namespace: argocd
+spec:
+  description: Vulcur e-commerce microservices (prod)
+  sourceRepos:
+  - https://github.com/GitanshKapoor/vulcur-org.git
+  - https://SonarSource.github.io/helm-chart-sonarqube
+  - https://kubernetes-sigs.github.io/node-feature-discovery/charts
+  destinations:
+  - namespace: vulcur-prod-*
+    server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+  - group: ''
+    kind: Namespace
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-root-prod
+  namespace: argocd
+  labels:
+    tier: idp
+    env: prod
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+    targetRevision: main
+    path: platform/argocd/prod/apps
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      selfHeal: true
+    syncOptions:
+    - ServerSideApply=true

@@ -1,0 +1,68 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: vulcur-microservices
+  namespace: argocd
+spec:
+  generators:
+  - list:
+      elements:
+      - service: frontend
+      - service: cartservice
+      - service: productcatalogservice
+      - service: currencyservice
+      - service: paymentservice
+      - service: shippingservice
+      - service: emailservice
+      - service: checkoutservice
+      - service: recommendationservice
+      - service: adservice
+      - service: loadgenerator
+  template:
+    metadata:
+      name: vulcur-prod-{{service}}
+      namespace: argocd
+      labels:
+        tier: production-{{service}}
+        env: prod
+    spec:
+      project: vulcur-app
+      source:
+        repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+        targetRevision: main
+        path: deploy/{{service}}/overlays/prod
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: vulcur-prod-{{service}}
+      ignoreDifferences:
+      - group: apps
+        kind: Deployment
+        jsonPointers:
+        - /spec/replicas
+      - group: gateway.networking.k8s.io
+        kind: HTTPRoute
+        jqPathExpressions:
+        - .spec.parentRefs[].group
+        - .spec.parentRefs[].kind
+        - .spec.rules[].backendRefs[].group
+        - .spec.rules[].backendRefs[].kind
+        - .spec.rules[].backendRefs[].weight
+        - .spec.rules[].matches
+      - group: external-secrets.io
+        kind: ExternalSecret
+        jqPathExpressions:
+        - .spec.data[].remoteRef.conversionStrategy
+        - .spec.data[].remoteRef.decodingStrategy
+        - .spec.data[].remoteRef.metadataPolicy
+        - .spec.dataFrom[].extract.conversionStrategy
+        - .spec.dataFrom[].extract.decodingStrategy
+        - .spec.dataFrom[].extract.metadataPolicy
+        - .spec.target.deletionPolicy
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+        - CreateNamespace=true
+        - ServerSideApply=true
+        - RespectIgnoreDifferences=true
