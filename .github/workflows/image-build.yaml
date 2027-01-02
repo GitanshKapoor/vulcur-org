@@ -226,7 +226,7 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: http://a0cf2af5707c64f28b0ff1e5d820153e-e8903d80924d3ec4.elb.us-east-1.amazonaws.com:9000
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
         with:
           args: >
             -Dsonar.projectKey=vulcur-org

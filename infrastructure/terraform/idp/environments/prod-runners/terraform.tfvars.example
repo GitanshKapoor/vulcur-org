@@ -1,8 +1,4 @@
 environment         = "prod"
 runner_vpc_cidr     = "10.30.0.0/16"
 public_access_cidrs = ["<YOUR_VPN_IP>/32"]
-
-# Never commit real tokens. Pass via environment variable or gitignored secrets.auto.tfvars:
-#   export TF_VAR_github_runner_token="<YOUR_GITHUB_PAT>"
-# Or update the secret directly in AWS Secrets Manager:
-#   aws secretsmanager put-secret-value --region us-east-1 --secret-id vulcur/prod/github-runner --secret-string '{"github_token":"<YOUR_GITHUB_PAT>"}'
+github_runner_token = "<YOUR_GITHUB_PAT>"
