@@ -8,6 +8,7 @@ spec:
   sourceRepos:
   - https://github.com/GitanshKapoor/vulcur-org.git
   - https://SonarSource.github.io/helm-chart-sonarqube
+  - https://kubernetes-sigs.github.io/node-feature-discovery/charts
   destinations:
   - namespace: argocd
     server: https://kubernetes.default.svc
@@ -25,6 +26,8 @@ spec:
     server: https://kubernetes.default.svc
   - namespace: default
     server: https://kubernetes.default.svc
+  - namespace: node-feature-discovery
+    server: https://kubernetes.default.svc
   clusterResourceWhitelist:
   - group: '*'
     kind: '*'
@@ -39,6 +42,7 @@ spec:
   sourceRepos:
   - https://github.com/GitanshKapoor/vulcur-org.git
   - https://SonarSource.github.io/helm-chart-sonarqube
+  - https://kubernetes-sigs.github.io/node-feature-discovery/charts
   destinations:
   - namespace: vulcur-prod-*
     server: https://kubernetes.default.svc
@@ -181,6 +185,60 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: velero
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-nfd-prod
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://kubernetes-sigs.github.io/node-feature-discovery/charts
+    chart: node-feature-discovery
+    targetRevision: 0.17.1
+    helm:
+      releaseName: node-feature-discovery
+      valuesObject:
+        master:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+        worker:
+          tolerations:
+          - key: workload
+            operator: Equal
+            value: idp
+            effect: NoSchedule
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+        gc:
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: node-feature-discovery
   syncPolicy:
     automated:
       prune: true

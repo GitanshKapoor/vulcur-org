@@ -75,12 +75,6 @@ variable "metrics_server_chart_version" {
   default = "3.12.2"
 }
 
-variable "nfd_chart_version" {
-  description = "Node Feature Discovery Helm chart version (empty string installs latest)"
-  type        = string
-  default     = ""
-}
-
 variable "sonarqube_chart_version" {
   description = "SonarQube Helm chart version (empty string installs latest)"
   type        = string
