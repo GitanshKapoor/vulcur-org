@@ -55,6 +55,9 @@ kind: Application
 metadata:
   name: platform-eso-prod
   namespace: argocd
+  labels:
+    tier: idp
+    env: prod
 spec:
   project: platform
   source:
@@ -77,6 +80,9 @@ kind: Application
 metadata:
   name: platform-policies-prod
   namespace: argocd
+  labels:
+    tier: security
+    env: prod
 spec:
   project: platform
   source:
@@ -98,6 +104,9 @@ kind: Application
 metadata:
   name: platform-cert-manager-prod
   namespace: argocd
+  labels:
+    tier: idp
+    env: prod
 spec:
   project: platform
   source:
@@ -120,6 +129,9 @@ kind: Application
 metadata:
   name: platform-gateway-vulcur-app-prod
   namespace: argocd
+  labels:
+    tier: idp
+    env: prod
 spec:
   project: platform
   source:
@@ -148,6 +160,9 @@ kind: Application
 metadata:
   name: platform-gateway-idp-prod
   namespace: argocd
+  labels:
+    tier: idp
+    env: prod
 spec:
   project: platform
   source:
@@ -176,6 +191,9 @@ kind: Application
 metadata:
   name: platform-velero-prod
   namespace: argocd
+  labels:
+    tier: idp
+    env: prod
 spec:
   project: platform
   source:
@@ -198,6 +216,9 @@ kind: Application
 metadata:
   name: platform-nfd-prod
   namespace: argocd
+  labels:
+    tier: idp
+    env: prod
 spec:
   project: platform
   source:
@@ -270,6 +291,9 @@ kind: Application
 metadata:
   name: platform-sonarqube-config-prod
   namespace: argocd
+  labels:
+    tier: idp
+    env: prod
 spec:
   project: platform
   source:
@@ -300,6 +324,9 @@ kind: Application
 metadata:
   name: platform-sonarqube-prod
   namespace: argocd
+  labels:
+    tier: idp
+    env: prod
 spec:
   project: platform
   source:
@@ -386,6 +413,9 @@ spec:
     metadata:
       name: vulcur-prod-{{service}}
       namespace: argocd
+      labels:
+        tier: production-{{service}}
+        env: prod
     spec:
       project: vulcur-app
       source:
