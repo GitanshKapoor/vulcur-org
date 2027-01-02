@@ -308,6 +308,7 @@ resource "helm_release" "envoy_gateway" {
     deployment = {
       envoyGateway = local.idp_placement
     }
+    certgen = local.idp_placement
   })]
 }
 
