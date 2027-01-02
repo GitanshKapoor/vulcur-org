@@ -217,7 +217,7 @@ jobs:
   sast:
     needs: detect-changes
     if: ${{ needs.detect-changes.outputs.services != '[]' || github.event_name == 'workflow_dispatch' || github.event_name == 'release' || github.ref_type == 'tag' }}
-    runs-on: ubuntu-latest
+    runs-on: vulcur-runners
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -226,7 +226,7 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          SONAR_HOST_URL: https://sast-prod-utils.gikops.site
+          SONAR_HOST_URL: http://a0cf2af5707c64f28b0ff1e5d820153e-e8903d80924d3ec4.elb.us-east-1.amazonaws.com:9000
         with:
           args: >
             -Dsonar.projectKey=vulcur-org

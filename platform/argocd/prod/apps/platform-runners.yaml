@@ -108,6 +108,9 @@ spec:
         githubConfigSecret: github-runner-secret
         minRunners: 1
         maxRunners: 4
+        controllerServiceAccount:
+          namespace: arc-systems
+          name: arc-gha-rs-controller
   destination:
     server: https://909FED721C841F42150207CA024A9C9C.gr7.us-east-1.eks.amazonaws.com
     namespace: arc-runners
