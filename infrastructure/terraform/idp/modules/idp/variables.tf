@@ -57,7 +57,7 @@ variable "eso_chart_version" {
 
 variable "cert_manager_chart_version" {
   type    = string
-  default = "1.16.2"
+  default = "1.17.1"
 }
 
 variable "velero_chart_version" {

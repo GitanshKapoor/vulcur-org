@@ -1,0 +1,72 @@
+# Cluster-wide Kubernetes ValidatingAdmissionPolicy requiring CPU & memory requests and limits on all pods
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: require-pod-resources
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  validations:
+    - expression: >
+        object.spec.containers.all(c,
+          has(c.resources) &&
+          has(c.resources.requests) &&
+          'cpu' in c.resources.requests &&
+          'memory' in c.resources.requests &&
+          has(c.resources.limits) &&
+          'cpu' in c.resources.limits &&
+          'memory' in c.resources.limits
+        )
+      message: "Every container must specify resources.requests (cpu, memory) and resources.limits (cpu, memory)."
+---
+# Enforce (Deny) on all application and custom namespaces
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: require-pod-resources-deny-apps
+spec:
+  policyName: require-pod-resources
+  validationActions: ["Deny"]
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values:
+            - kube-system
+            - kube-public
+            - kube-node-lease
+            - argocd
+            - argo-rollouts
+            - cert-manager
+            - external-secrets
+            - velero
+            - envoy-gateway-system
+            - gateway-system
+---
+# Warn & Audit on platform/operator namespaces (non-blocking for upstream Helm charts)
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: require-pod-resources-audit-platform
+spec:
+  policyName: require-pod-resources
+  validationActions: ["Warn", "Audit"]
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+            - argocd
+            - argo-rollouts
+            - cert-manager
+            - external-secrets
+            - velero
+            - envoy-gateway-system
+            - gateway-system

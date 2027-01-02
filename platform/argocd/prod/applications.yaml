@@ -6,25 +6,26 @@ metadata:
 spec:
   description: Cluster-wide platform resources (prod)
   sourceRepos:
-    - https://github.com/GitanshKapoor/vulcur-org.git
+  - https://github.com/GitanshKapoor/vulcur-org.git
+  - https://SonarSource.github.io/helm-chart-sonarqube
   destinations:
-    - namespace: argocd
-      server: https://kubernetes.default.svc
-    - namespace: argo-rollouts
-      server: https://kubernetes.default.svc
-    - namespace: gateway-system
-      server: https://kubernetes.default.svc
-    - namespace: cert-manager
-      server: https://kubernetes.default.svc
-    - namespace: external-secrets
-      server: https://kubernetes.default.svc
-    - namespace: velero
-      server: https://kubernetes.default.svc
-    - namespace: sonarqube
-      server: https://kubernetes.default.svc
+  - namespace: argocd
+    server: https://kubernetes.default.svc
+  - namespace: argo-rollouts
+    server: https://kubernetes.default.svc
+  - namespace: gateway-system
+    server: https://kubernetes.default.svc
+  - namespace: cert-manager
+    server: https://kubernetes.default.svc
+  - namespace: external-secrets
+    server: https://kubernetes.default.svc
+  - namespace: velero
+    server: https://kubernetes.default.svc
+  - namespace: sonarqube
+    server: https://kubernetes.default.svc
   clusterResourceWhitelist:
-    - group: "*"
-      kind: "*"
+  - group: '*'
+    kind: '*'
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
@@ -34,13 +35,14 @@ metadata:
 spec:
   description: Vulcur e-commerce microservices (prod)
   sourceRepos:
-    - https://github.com/GitanshKapoor/vulcur-org.git
+  - https://github.com/GitanshKapoor/vulcur-org.git
+  - https://SonarSource.github.io/helm-chart-sonarqube
   destinations:
-    - namespace: "vulcur-prod-*"
-      server: https://kubernetes.default.svc
+  - namespace: vulcur-prod-*
+    server: https://kubernetes.default.svc
   clusterResourceWhitelist:
-    - group: ""
-      kind: Namespace
+  - group: ''
+    kind: Namespace
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -61,8 +63,29 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
-      - ServerSideApply=true
+    - CreateNamespace=true
+    - ServerSideApply=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-policies-prod
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+    targetRevision: main
+    path: platform/policies/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - ServerSideApply=true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -83,8 +106,8 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
-      - ServerSideApply=true
+    - CreateNamespace=true
+    - ServerSideApply=true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -101,19 +124,18 @@ spec:
     server: https://kubernetes.default.svc
     namespace: gateway-system
   ignoreDifferences:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      jqPathExpressions:
-        - .spec.rules[].backendRefs[].weight
-        - .spec.rules[].matches
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    jqPathExpressions:
+    - .spec.rules[].backendRefs[].weight
+    - .spec.rules[].matches
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
-      - ServerSideApply=true
-      - RespectIgnoreDifferences=true
+    - CreateNamespace=true
+    - ServerSideApply=true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -130,19 +152,18 @@ spec:
     server: https://kubernetes.default.svc
     namespace: gateway-system
   ignoreDifferences:
-    - group: gateway.networking.k8s.io
-      kind: HTTPRoute
-      jqPathExpressions:
-        - .spec.rules[].backendRefs[].weight
-        - .spec.rules[].matches
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    jqPathExpressions:
+    - .spec.rules[].backendRefs[].weight
+    - .spec.rules[].matches
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
-      - ServerSideApply=true
-      - RespectIgnoreDifferences=true
+    - CreateNamespace=true
+    - ServerSideApply=true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -163,8 +184,83 @@ spec:
       prune: true
       selfHeal: true
     syncOptions:
-      - CreateNamespace=true
-      - ServerSideApply=true
+    - CreateNamespace=true
+    - ServerSideApply=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-sonarqube-config-prod
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+    targetRevision: main
+    path: platform/sonarqube/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sonarqube
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-sonarqube-prod
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://SonarSource.github.io/helm-chart-sonarqube
+    chart: sonarqube
+    targetRevision: 10.8.1
+    helm:
+      releaseName: sonarqube
+      valuesObject:
+        postgresql:
+          enabled: false
+        persistence:
+          enabled: true
+          size: 10Gi
+        resources:
+          requests:
+            cpu: 250m
+            memory: 1536Mi
+          limits:
+            cpu: 1000m
+            memory: 2560Mi
+        env:
+        - name: SONAR_JDBC_URL
+          valueFrom:
+            secretKeyRef:
+              name: sonarqube-db-credentials
+              key: SONAR_JDBC_URL
+        - name: SONAR_JDBC_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: sonarqube-db-credentials
+              key: SONAR_JDBC_USERNAME
+        - name: SONAR_JDBC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: sonarqube-db-credentials
+              key: SONAR_JDBC_PASSWORD
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: sonarqube
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+    - ServerSideApply=true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
@@ -173,42 +269,42 @@ metadata:
   namespace: argocd
 spec:
   generators:
-    - list:
-        elements:
-          - service: frontend
-          - service: cartservice
-          - service: productcatalogservice
-          - service: currencyservice
-          - service: paymentservice
-          - service: shippingservice
-          - service: emailservice
-          - service: checkoutservice
-          - service: recommendationservice
-          - service: adservice
-          - service: loadgenerator
+  - list:
+      elements:
+      - service: frontend
+      - service: cartservice
+      - service: productcatalogservice
+      - service: currencyservice
+      - service: paymentservice
+      - service: shippingservice
+      - service: emailservice
+      - service: checkoutservice
+      - service: recommendationservice
+      - service: adservice
+      - service: loadgenerator
   template:
     metadata:
-      name: "vulcur-prod-{{service}}"
+      name: vulcur-prod-{{service}}
       namespace: argocd
     spec:
       project: vulcur-app
       source:
         repoURL: https://github.com/GitanshKapoor/vulcur-org.git
         targetRevision: main
-        path: "deploy/{{service}}/overlays/prod"
+        path: deploy/{{service}}/overlays/prod
       destination:
         server: https://kubernetes.default.svc
-        namespace: "vulcur-prod-{{service}}"
+        namespace: vulcur-prod-{{service}}
       ignoreDifferences:
-        - group: apps
-          kind: Deployment
-          jsonPointers:
-            - /spec/replicas
+      - group: apps
+        kind: Deployment
+        jsonPointers:
+        - /spec/replicas
       syncPolicy:
         automated:
           prune: true
           selfHeal: true
         syncOptions:
-          - CreateNamespace=true
-          - ServerSideApply=true
-          - RespectIgnoreDifferences=true
+        - CreateNamespace=true
+        - ServerSideApply=true
+        - RespectIgnoreDifferences=true
