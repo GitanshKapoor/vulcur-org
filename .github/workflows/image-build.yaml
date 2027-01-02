@@ -242,6 +242,9 @@ jobs:
               -file "$f" -keystore /tmp/sonar-truststore.p12 -storetype PKCS12 -storepass changeit
           done
 
+      - name: Compile Java (adservice) for SonarQube
+        run: cd src/adservice && chmod +x gradlew && ./gradlew compileJava
+
       - name: SAST Scan (SonarQube)
         id: sonar
         uses: SonarSource/sonarqube-scan-action@v5
@@ -252,6 +255,7 @@ jobs:
           args: >
             -Dsonar.projectKey=vulcur-org
             -Dsonar.sources=src
+            -Dsonar.java.binaries=src/adservice/build/classes/java/main
             -Dsonar.exclusions=**/node_modules/**,**/bin/**,**/obj/**
             -Dsonar.scanner.truststorePath=/tmp/sonar-truststore.p12
             -Dsonar.scanner.truststorePassword=changeit
