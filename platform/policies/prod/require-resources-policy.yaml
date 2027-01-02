@@ -48,6 +48,7 @@ spec:
             - velero
             - envoy-gateway-system
             - gateway-system
+            - node-feature-discovery
 ---
 # Warn & Audit on platform/operator namespaces (non-blocking for upstream Helm charts)
 apiVersion: admissionregistration.k8s.io/v1
@@ -70,3 +71,4 @@ spec:
             - velero
             - envoy-gateway-system
             - gateway-system
+            - node-feature-discovery
