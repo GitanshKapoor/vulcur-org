@@ -96,14 +96,15 @@ resource "aws_route_table_association" "public" {
 resource "aws_route_table" "private" {
   vpc_id = aws_vpc.runners.id
 
-  route {
-    cidr_block     = "0.0.0.0/0"
-    nat_gateway_id = aws_nat_gateway.runners.id
-  }
-
   tags = {
     Name = "${local.runner_name}-private-rt"
   }
+}
+
+resource "aws_route" "runners_default_nat" {
+  route_table_id         = aws_route_table.private.id
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id         = aws_nat_gateway.runners.id
 }
 
 resource "aws_route_table_association" "private" {
