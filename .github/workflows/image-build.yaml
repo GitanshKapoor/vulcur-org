@@ -148,6 +148,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version: "1.24"
+          cache: false
 
       - name: Set up .NET
         if: matrix.service == 'cartservice'
@@ -247,7 +248,7 @@ jobs:
 
       - name: SAST Scan (SonarQube)
         id: sonar
-        uses: SonarSource/sonarqube-scan-action@v5
+        uses: SonarSource/sonarqube-scan-action@v6
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
@@ -382,4 +383,10 @@ jobs:
       - name: Sign Image with Cosign (Keyless OIDC)
         run: |
           ECR_REPO="${{ steps.login-ecr.outputs.registry }}/vulcur/${{ inputs.environment || 'prod' }}/${{ matrix.service }}"
-          cosign sign --yes "${ECR_REPO}@${{ steps.push.outputs.digest }}"
+          DIGEST="${{ steps.push.outputs.digest }}"
+          SIG_TAG="sha256-${DIGEST#sha256:}.sig"
+          if aws ecr describe-images --repository-name "vulcur/${{ inputs.environment || 'prod' }}/${{ matrix.service }}" --image-ids "imageTag=${SIG_TAG}" >/dev/null 2>&1; then
+            echo "Digest ${DIGEST} is already signed (${SIG_TAG}); skipping."
+          else
+            cosign sign --yes "${ECR_REPO}@${DIGEST}"
+          fi

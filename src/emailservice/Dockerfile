@@ -44,7 +44,7 @@ WORKDIR /email_server
 
 # Grab packages from builder
 COPY --from=builder /usr/local/lib/python3.15/ /usr/local/lib/python3.15/
-RUN pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
+RUN pip uninstall -y setuptools && pip install --no-cache-dir "setuptools>=78.1.1"
 
 # Add the application
 COPY . .

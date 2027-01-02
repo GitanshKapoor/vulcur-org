@@ -40,7 +40,7 @@ RUN apk update \
 WORKDIR /loadgen
 
 COPY --from=builder /install /usr/local
-RUN pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
+RUN pip uninstall -y setuptools && pip install --no-cache-dir "setuptools>=78.1.1"
 
 # Add application code.
 COPY locustfile.py .
