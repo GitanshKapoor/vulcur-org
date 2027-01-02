@@ -23,8 +23,6 @@ spec:
   dnsNames:
     - gikops.site
     - www.gikops.site
-    - argocd-prod-utils.gikops.site
-    - argorollout-prod-utils.gikops.site
 ---
 apiVersion: gateway.envoyproxy.io/v1alpha1
 kind: EnvoyProxy
@@ -73,7 +71,7 @@ spec:
         namespaces:
           from: All
 ---
-# Global HTTP -> HTTPS 301 redirect for all routes on port 80
+# Global HTTP -> HTTPS 301 redirect for storefront routes on port 80
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

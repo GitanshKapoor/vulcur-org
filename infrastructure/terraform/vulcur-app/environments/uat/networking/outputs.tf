@@ -28,6 +28,16 @@ output "db_subnet_cidrs" {
   value       = module.networking.db_subnet_cidrs
 }
 
+output "idp_db_subnet_ids" {
+  description = "Dedicated isolated IDP DB subnet IDs"
+  value       = module.networking.idp_db_subnet_ids
+}
+
+output "idp_db_subnet_cidrs" {
+  description = "Dedicated isolated IDP DB subnet CIDRs"
+  value       = module.networking.idp_db_subnet_cidrs
+}
+
 output "public_subnet_ids" {
   description = "Public subnet IDs"
   value       = module.networking.public_subnet_ids

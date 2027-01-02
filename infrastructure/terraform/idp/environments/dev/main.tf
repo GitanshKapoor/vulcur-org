@@ -33,6 +33,8 @@ module "idp" {
   environment          = var.environment
   cluster_name         = data.terraform_remote_state.compute.outputs.cluster_name
   vpc_id               = data.terraform_remote_state.networking.outputs.vpc_id
+  idp_db_subnet_ids    = data.terraform_remote_state.networking.outputs.idp_db_subnet_ids
+  private_subnet_cidrs = data.terraform_remote_state.networking.outputs.private_subnet_cidrs
   velero_role_arn      = data.terraform_remote_state.iam.outputs.velero_role_arn
   cloudflare_api_token = var.cloudflare_api_token
 }

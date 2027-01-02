@@ -1,4 +1,4 @@
-# Temporary Gateway API routes & TLS certs for prod IDP UIs (locked to Zero Trust in Phase 5)
+# Gateway API routes, TLS certs, and VPN SecurityPolicies for prod IDP UIs
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
@@ -21,7 +21,7 @@ spec:
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
-      name: vulcur-gateway
+      name: vulcur-idp-gateway
       namespace: gateway-system
       sectionName: https
   hostnames:
@@ -59,7 +59,7 @@ spec:
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
-      name: vulcur-gateway
+      name: vulcur-idp-gateway
       namespace: gateway-system
       sectionName: https
   hostnames:
@@ -105,6 +105,63 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: argorollout-prod-utils
+  authorization:
+    defaultAction: Deny
+    rules:
+      - action: Allow
+        principal:
+          clientCIDRs:
+            - 106.219.167.102/32
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: sonarqube-prod-utils-tls
+  namespace: sonarqube
+spec:
+  secretName: sonarqube-prod-utils-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+  dnsNames:
+    - sast-prod-utils.gikops.site
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: sonarqube-prod-utils
+  namespace: sonarqube
+spec:
+  parentRefs:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      name: vulcur-idp-gateway
+      namespace: gateway-system
+      sectionName: https
+  hostnames:
+    - sast-prod-utils.gikops.site
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - group: ""
+          kind: Service
+          name: sonarqube-sonarqube
+          port: 9000
+---
+# Restrict SonarQube UI to VPN IP only (106.219.167.102/32)
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: sonarqube-vpn-only
+  namespace: sonarqube
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: sonarqube-prod-utils
   authorization:
     defaultAction: Deny
     rules:

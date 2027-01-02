@@ -19,6 +19,16 @@ variable "vpc_id" {
   type = string
 }
 
+variable "idp_db_subnet_ids" {
+  description = "Dedicated isolated DB subnet IDs for IDP databases (e.g. SonarQube)"
+  type        = list(string)
+}
+
+variable "private_subnet_cidrs" {
+  description = "Private EKS node subnet CIDRs allowed to reach IDP databases"
+  type        = list(string)
+}
+
 variable "velero_role_arn" {
   type = string
 }
@@ -63,4 +73,16 @@ variable "envoy_gateway_chart_version" {
 variable "metrics_server_chart_version" {
   type    = string
   default = "3.12.2"
+}
+
+variable "sonarqube_chart_version" {
+  description = "SonarQube Helm chart version (empty string installs latest)"
+  type        = string
+  default     = ""
+}
+
+variable "idp_db_instance_class" {
+  description = "RDS PostgreSQL instance class for shared IDP tools database"
+  type        = string
+  default     = "db.t4g.micro"
 }

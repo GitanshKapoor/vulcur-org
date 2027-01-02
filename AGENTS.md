@@ -23,9 +23,9 @@ When a user asks you to deploy or set up Vulcur Org from scratch, follow `docs/d
 
 1. **Collect required inputs first:**
    - Target environment `ENV` (`dev`, `uat`, or `prod`) and `AWS_REGION` (default `us-east-1`)
-   - Custom domain name (replace `gikops.site` in `deploy/frontend/overlays/${ENV}/httproute.yaml`, `deploy/frontend/overlays/${ENV}/cert.yaml`, and `platform/gateway/prod/utils-routes.yaml`)
-   - User's VPN/office public IP (`/32`) for `clientCIDRs:` in `platform/gateway/prod/utils-routes.yaml` (required so Argo CD and Argo Rollouts UIs don't return `403`)
-   - Cloudflare API token (`Zone:DNS:Edit`) passed via `TF_VAR_cloudflare_api_token` or a gitignored `secrets.auto.tfvars`
+   - Custom domain name (replace `gikops.site` in `deploy/frontend/overlays/${ENV}/httproute.yaml`, `deploy/frontend/overlays/${ENV}/cert.yaml`, `platform/gateway/prod/vulcur-app/gateway.yaml`, `platform/gateway/prod/idp/gateway.yaml`, and `platform/gateway/prod/idp/routes.yaml`)
+   - User's VPN/office public IP (`/32`) for `clientCIDRs:` in `platform/gateway/prod/idp/routes.yaml` (required so Argo CD, Argo Rollouts, and SonarQube UIs don't return `403`)
+   - Cloudflare API token (`Zone:DNS:Edit` + `Zone:Zone:Read`) passed via `TF_VAR_cloudflare_api_token` or a gitignored `secrets.auto.tfvars`
 2. **Create S3 state bucket:** `vulcur-app-${ENV}-tfstate` with versioning enabled.
 3. **Apply `vulcur-app` Terraform layers in order:**
    `networking` -> `iam` -> `ecr` -> `db` -> `compute` (each initialized with `-backend-config="bucket=${TF_STATE_BUCKET}"`).

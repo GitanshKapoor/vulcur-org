@@ -165,6 +165,36 @@ resource "aws_route_table_association" "db" {
   route_table_id = aws_route_table.db.id
 }
 
+# Dedicated isolated subnets for IDP databases (e.g. SonarQube, no NAT / no IGW route)
+resource "aws_subnet" "idp_db" {
+  count = var.az_count
+
+  vpc_id                  = aws_vpc.this.id
+  cidr_block              = cidrsubnet(var.vpc_cidr, var.subnet_newbits, count.index + (3 * var.az_count))
+  availability_zone       = data.aws_availability_zones.available.names[count.index]
+  map_public_ip_on_launch = false
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-idp-db-${data.aws_availability_zones.available.names[count.index]}"
+    Tier = "isolated-idp-db"
+  }
+}
+
+resource "aws_route_table" "idp_db" {
+  vpc_id = aws_vpc.this.id
+
+  tags = {
+    Name = "${var.project_name}-${var.environment}-idp-db-rt"
+  }
+}
+
+resource "aws_route_table_association" "idp_db" {
+  count = var.az_count
+
+  subnet_id      = aws_subnet.idp_db[count.index].id
+  route_table_id = aws_route_table.idp_db.id
+}
+
 # Locked VPC baseline security group: allows access only from VPC CIDR and constant VPN CIDR(s)
 resource "aws_security_group" "vpc_internal" {
   name        = "${var.project_name}-${var.environment}-vpc-internal-sg"

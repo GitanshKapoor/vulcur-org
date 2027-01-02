@@ -22,21 +22,25 @@
 
 ```mermaid
 flowchart TB
-    User(["Users / Admin (VPN)"]) -->|HTTPS| CF["Cloudflare DNS"]
-    CF --> NLB["AWS NLB + Envoy Gateway"]
+    User(["Storefront Users"]) -->|HTTPS| CF["Cloudflare DNS"]
+    Admin(["Admin / VPN Only"]) -->|HTTPS| CF
 
-    subgraph EKS["AWS EKS (Private Subnets)"]
-        NLB -->|"/"| FE["frontend (Go :8080)"]
-        NLB -.->|"VPN IP Only"| ARGO["Argo CD & Rollouts UI"]
+    CF --> NLB_APP["App NLB + Envoy Gateway"]
+    CF --> NLB_IDP["IDP NLB + Envoy Gateway"]
 
+    subgraph EKS["AWS EKS (Private App Subnets)"]
+        NLB_APP -->|"/"| FE["frontend (Go :8080)"]
         FE -->|gRPC| SVC["Microservices<br/>checkout · cart · catalog · currency<br/>payment · shipping · email · ads · rec"]
 
-        ESO["External Secrets"] -.->|"DB Secret"| SVC
+        NLB_IDP -.->|"VPN IP Only"| IDP["Argo CD · Rollouts · SonarQube"]
+
+        ESO["External Secrets"] -.->|"Secrets"| SVC
         ESO -.->|"CF Token"| CM["cert-manager"]
         VEL["Velero"]
     end
 
-    SVC -->|"PostgreSQL :5432"| DB[("Amazon Aurora<br/>PostgreSQL")]
+    SVC -->|"PostgreSQL :5432"| DB[("Amazon Aurora<br/>(Isolated App DB Subnet)")]
+    IDP -->|"PostgreSQL :5432"| IDP_DB[("Shared IDP RDS<br/>(Isolated IDP DB Subnet)")]
     ESO -->|"Pod Identity"| SM["AWS Secrets Manager"]
     CM -->|"DNS-01"| CF
     VEL -->|"Pod Identity"| S3["S3 Backups + EBS Snapshots"]

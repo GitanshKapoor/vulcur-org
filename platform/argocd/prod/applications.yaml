@@ -20,6 +20,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: velero
       server: https://kubernetes.default.svc
+    - namespace: sonarqube
+      server: https://kubernetes.default.svc
   clusterResourceWhitelist:
     - group: "*"
       kind: "*"
@@ -87,14 +89,43 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: platform-gateway-prod
+  name: platform-gateway-vulcur-app-prod
   namespace: argocd
 spec:
   project: platform
   source:
     repoURL: https://github.com/GitanshKapoor/vulcur-org.git
     targetRevision: main
-    path: platform/gateway/prod
+    path: platform/gateway/prod/vulcur-app
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gateway-system
+  ignoreDifferences:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      jqPathExpressions:
+        - .spec.rules[].backendRefs[].weight
+        - .spec.rules[].matches
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+      - RespectIgnoreDifferences=true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-gateway-idp-prod
+  namespace: argocd
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/GitanshKapoor/vulcur-org.git
+    targetRevision: main
+    path: platform/gateway/prod/idp
   destination:
     server: https://kubernetes.default.svc
     namespace: gateway-system
